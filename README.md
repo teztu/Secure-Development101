@@ -21,29 +21,15 @@ Task 1 will:
 - Docker
 - Make
 
-## How to run locally
+## How to init
 
-Run from root
-
-### 1.Conda env
-
-```powershell
-conda create -n mc101 python=3.12
-```
-Creates conda env, skip if you already have one
-
-### 2. Aktiver miljøet
-
-```powershell
-conda activate mc101
-```
-
-`mc101` conda env is activated and is called in this example mc101
-
-### 3. Install requisites using poetry
-
-```powershell
-poetry install
-```
-Poetry installs the dependencies specified in poetry.lock.
-
+1. init git
+2. conda
+   `conda create -n [NAME] python=[PYTHON-VERSION like 3.12 or 3.13 ...]`
+3. poetry
+   `poetry init`
+   `poetry add PACKAGE`
+   `poetry remove PACKAGE`
+   `poetry install`
+   `poetry update`
+   `make poetry-export`
