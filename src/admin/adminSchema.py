@@ -1,10 +1,18 @@
 from pydantic import BaseModel, EmailStr, SecretStr
 
+class AdminMFAData(BaseModel):
+    email: EmailStr
+    #name: str
+    password: SecretStr
+
+class AdminMFAResponse(BaseModel):
+    message: str ="MFA code has been sent to registred email"
 
 class AdminRegData(BaseModel):
     name: str
     email: EmailStr
     password: SecretStr
+
 
 
 class AdminRegResponse(BaseModel):
@@ -16,6 +24,7 @@ class AdminRegResponse(BaseModel):
 class AdminLoginData(BaseModel):
     email: EmailStr
     password: SecretStr
+    mfa_code: SecretStr
 
 
 class AdminLoginResponse(BaseModel):
@@ -23,6 +32,8 @@ class AdminLoginResponse(BaseModel):
     token: str
 
 
+
 class AdminValidateResponse(BaseModel):
     message: str = "Admin token is valid."
     admin_payload: dict
+
