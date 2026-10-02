@@ -1,40 +1,35 @@
-# Task 1 – Authentication API (MC101)
 
-RESTful API i FastAPI for registrering, innlogging, info og sletting av **admins** og **users**.
-Admins må bruke MFA, og koden sendes på e-post via Ethereal (SMTP).
 
-## Endepunkter
+# MC101 Task 1
+API for a voting system built with FASTAPI.
 
-| Metode | URL | Auth | Beskrivelse |
-|---|---|---|---|
-| POST | `/admin/register` | – | Registrer admin |
-| POST | `/admin/request-mfa` | – | Sjekk passord, send MFA-kode på e-post |
-| POST | `/admin/login` | – | E-post + passord + MFA-kode → token |
-| GET | `/admin/info` | Bearer | Valider token, returner payload |
-| DELETE | `/admin/` | Bearer | Slett egen admin-konto |
-| POST | `/user/register` | – | Registrer user |
-| POST | `/user/login` | – | E-post + passord → token |
-| GET | `/user/info` | Bearer | Valider token, returner payload |
-| DELETE | `/user/` | Bearer | Slett egen user-konto |
+Task 1 will:
+ - Register and login for admin and users.( NAME/EMAIL/PASSWORD )
+- JWT-Tokens after login
+- MFA method through an ADMIN Route 
+- Authentication by retrieving admin/user token and validating user and returning the payload.
+- An endpoint that allows for admin/user deletion upon request.
 
-## Oppsett
 
-```bash
-conda create -n mc101 python=3.12
-conda activate mc101
-poetry install
-cp .env.example .env        # fyll inn verdiene
-docker compose up --build   # terminal 1
-poetry run alembic revision --autogenerate -m "init"   # terminal 2, første gang
-poetry run alembic upgrade head
-```
 
-Åpne http://localhost:8000/docs
+## Prerequisites
 
-Etter `poetry add <pakke>`: kjør `make poetry-export`, så Docker får oppdatert `requirements.txt`.
+- Conda
+- Python 3.12 
+- Poetry
+- Git
+- Docker
+- Make
 
-`smtplib` og `email` er en del av Pythons standardbibliotek og installeres ikke med Poetry.
+## How to init
 
-## Designvalg
-
-<!-- Fyll inn: hvorfor egne JWT-secrets for admin/user, hvorfor MFA-koden lagres hashet i DB med utløp og forsøksgrense, osv. -->
+1. init git
+2. conda
+   `conda create -n [NAME] python=[PYTHON-VERSION like 3.12 or 3.13 ...]`
+3. poetry
+   `poetry init`
+   `poetry add PACKAGE`
+   `poetry remove PACKAGE`
+   `poetry install`
+   `poetry update`
+   `make poetry-export`
