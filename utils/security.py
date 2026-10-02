@@ -9,7 +9,7 @@ from pydantic import SecretStr
 from jose import jwt
 from pygments import token
 from config import Settings
-from utils.data_types import AdminJWTPayload
+from utils.data_types import AdminJWTPayload, UserJWTPayload
 
 settings = Settings()
 
@@ -40,6 +40,10 @@ def generate_jwt(payload: AdminJWTPayload) -> str:
     return jwt.encode(payload.model_dump(),
                       settings.ADMIN_JWT_SECRET,
                       algorithm=settings.JWT_ALGORITHM)
+def generate_user_jwt(payload: UserJWTPayload) -> str:
+    return jwt.encode(payload.model_dump(),
+                      settings.USER_JWT_SECRET,
+                      algorithm=settings.JWT_ALGORITHM)
 
 
 # This is a JWT token validation scheme for FastAPI endpoints.
@@ -57,5 +61,17 @@ def validate_jwt_token(header: HTTPAuthorizationCredentials = Depends(oauth2_sch
                                   algorithms=settings.JWT_ALGORITHM)
         # Return the decoded payload as an instance of AdminJWTPayload.
         return AdminJWTPayload(**payload_data)
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid JWT token.")
+
+def validate_jwt_user_token(header: HTTPAuthorizationCredentials = Depends(oauth2_schema)) -> UserJWTPayload:
+    # Extract the JWT token from the Authorization header and validate it.
+    try:
+        # Decode the JWT token using the secret and algorithm specified in the settings.
+        payload_data = jwt.decode(header.credentials,
+                                  settings.USER_JWT_SECRET,
+                                  algorithms=settings.JWT_ALGORITHM)
+        # Return the decoded payload as an instance of UserJWTPayload.
+        return UserJWTPayload(**payload_data)
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Invalid JWT token.")

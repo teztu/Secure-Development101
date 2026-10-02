@@ -5,6 +5,7 @@ from pydantic import SecretStr
 
 class Settings(BaseSettings):
     ADMIN_JWT_SECRET: str
+    USER_JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
     ADMIN_JWT_EXPIRE_DAYS: int = 1
     USER_JWT_EXPIRE_DAYS: int = 2
@@ -16,7 +17,7 @@ class Settings(BaseSettings):
     ETHEREAL_USERNAME: str
     ETHEREAL_PASSWORD: str
     ETHEREAL_NAME: str
-    USER_JWT: str
+
 
     def get_postgres_url(self, HOST: str = None, PORT: int = 5432) -> str:
         # The format for the PostgreSQL URL is:

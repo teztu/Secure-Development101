@@ -10,4 +10,4 @@ class AdminJWTPayload(BaseModel):
 
 class UserJWTPayload(BaseModel):
     email: str
-    exp: datetime = datetime.now() + timedelta(days=settings.ADMIN_JWT_EXPIRE_DAYS)
+    exp: datetime = datetime.now() + timedelta(days=settings.USER_JWT_EXPIRE_DAYS)
