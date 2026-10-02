@@ -1,8 +1,8 @@
 # We will make fastaip router here for users
 
 from fastapi import APIRouter, status, Depends, HTTPException
-from utils.security import validate_jwt_token, validate_jwt_user_token
-from utils.security import hash_password, verify_and_update_password, generate_jwt
+from utils.security import validate_jwt_user_token, generate_user_jwt
+from utils.security import hash_password, verify_and_update_password
 from utils.constants import Endpoints
 from src.user.userSchema import UserRegData, UserLoginData, UserRegResponse, UserLoginResponse, \
     UserValidateResponse
@@ -10,10 +10,7 @@ from utils.data_types import UserJWTPayload
 from utils.db_model import User
 from utils.db import get_db
 
-# Importing logger for logging purposes
-from logger import get_logger
 
-logger = get_logger()
 
 user_router = APIRouter(prefix=Endpoints.USER, tags=["user"])
 
@@ -80,7 +77,7 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
 
     # Generating JWT to return to the user
     payload = UserJWTPayload(email=user.email)
-    jwt_token = generate_jwt(payload)
+    jwt_token = generate_user_jwt(payload)
     return UserLoginResponse(
         token=jwt_token
     )

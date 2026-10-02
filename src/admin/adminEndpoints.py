@@ -10,10 +10,7 @@ from utils.data_types import AdminJWTPayload
 from utils.db_model import Admin
 from utils.db import get_db
 
-# Importing logger for logging purposes
-from logger import get_logger
 
-logger = get_logger()
 
 admin_router = APIRouter(prefix=Endpoints.ADMIN, tags=["admin"])
 

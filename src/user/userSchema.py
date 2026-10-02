@@ -27,5 +27,5 @@ class UserLoginResponse(BaseModel):
 
 class UserValidateResponse(BaseModel):
     message: str = "User token is valid."
-    admin_payload: dict
+    user_payload: dict
 
