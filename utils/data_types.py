@@ -7,3 +7,7 @@ settings = Settings()
 class AdminJWTPayload(BaseModel):
     email: str
     exp: datetime = datetime.now() + timedelta(days=settings.ADMIN_JWT_EXPIRE_DAYS)
+
+class UserJWTPayload(BaseModel):
+    email: str
+    exp: datetime = datetime.now() + timedelta(days=settings.ADMIN_JWT_EXPIRE_DAYS)
