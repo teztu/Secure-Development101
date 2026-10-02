@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     #ETHEREAL_NAME: str
 
 
-    def get_postgres_url(self, HOST: str = None, PORT: int = 5432) -> str:
+    def get_postgres_url(self, HOST: str = None, PORT: int = 5433) -> str:
         # The format for the PostgreSQL URL is:
         # postgresql://<user>:<password>@<host>/<database>
         return URL.create(

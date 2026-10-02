@@ -110,3 +110,18 @@ def delete_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
        # logger.error(f"Error deleting admin: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
     return {"message": "Admin deleted successfully."}
+
+
+@admin_router.post(Endpoints.MFA,status_code=status.HTTP_204_NO_CONTENT)
+def request_mfa(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
+    # First we verify the email and that the user exists in the database.
+    admin = db.query(Admin).filter(Admin.email == admin_login_data.email).first()
+    if not admin:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
+    # now time to verify the password
+    verified, updated_hash = verify_and_update_password(admin_login_data.password, admin.hashed_password)
+    if not verified:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
+
+    #send MFA token to email
+

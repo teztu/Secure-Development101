@@ -1,7 +1,7 @@
 from enum import unique
 from gc import collect
 
-from utils.db import Base
+from utils.db import Base, Engine
 from sqlalchemy import Column, Integer, String, TIMESTAMP, func
 from utils.constants import Tables, Columns
 from sqlalchemy.sql import func
@@ -34,4 +34,4 @@ class User(Base):
     note = Column(Columns.NOTE, String, nullable=True)
 
 
-# Base.metadata.create_all(bind=Engine)
+Base.metadata.create_all(bind=Engine)
