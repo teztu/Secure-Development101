@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from utils.constants import Endpoints
 import uvicorn
 from src.admin.adminEndpoints import admin_router
+from src.user.userEndpoints import user_router
 
 voting_app = FastAPI(
     title="Voting App",
@@ -21,6 +22,7 @@ voting_app = FastAPI(
 
 # Attaching routers
 voting_app.include_router(admin_router)
+voting_app.include_router(user_router)
 
 
 @voting_app.get(Endpoints.ROOT)
