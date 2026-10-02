@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
     ETHEREAL_USERNAME: str
     ETHEREAL_PASSWORD: str
-    ETHEREAL_NAME: str
+    #ETHEREAL_NAME: str
 
 
     def get_postgres_url(self, HOST: str = None, PORT: int = 5432) -> str:
