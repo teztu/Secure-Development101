@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     ADMIN_JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
     ADMIN_JWT_EXPIRE_DAYS: int = 1
+    USER_JWT_EXPIRE_DAYS: int = 2
     POSTGRES_USER: str
     POSTGRES_PASSWORD: SecretStr
     POSTGRES_DB: str
