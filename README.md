@@ -30,7 +30,7 @@ Run from root
 ```powershell
 conda create -n mc101 python=3.12
 ```
-Creates conda env
+Creates conda env, skip if you already have one
 
 ### 2. Aktiver miljøet
 
@@ -45,6 +45,5 @@ conda activate mc101
 ```powershell
 poetry install
 ```
-
-Poetry installs through `poetry.lock`. Message `No dependencies to install or update` means packages are installed
+Poetry installs the dependencies specified in poetry.lock.
 
