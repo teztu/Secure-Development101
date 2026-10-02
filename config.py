@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     POSTGRES_DB: str
     POSTGRES_HOST: str
     POSTGRES_PORT: int = 5432
+    ETHEREAL_USERNAME: str
+    ETHEREAL_PASSWORD: str
+    ETHEREAL_NAME: str
+    USER_JWT: str
 
     def get_postgres_url(self, HOST: str = None, PORT: int = 5432) -> str:
         # The format for the PostgreSQL URL is:

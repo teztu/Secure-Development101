@@ -1,22 +1,61 @@
-# Sikkerhetsfunksjoner som resten av appen bruker.
-# Mønster: lærerens utils/security.py.
-#
-# HVA SKAL HER:
-#
-#   Passord (fra læreren):
-#     hash_context()                   -> CryptContext(schemes=["bcrypt", ...], deprecated="auto")
-#     hash_password(password)          -> str
-#     verify_and_update_password(...)  -> (verified, hash)
-#       OBS: Funksjonen returnerer en TUPLE. Pakk den ut: verified, new_hash = ...
-#            "if not tuple" er alltid False, og da godtas ethvert passord.
-#
-#   JWT (to varianter, hver med sin egen secret):
-#     generate_admin_jwt(payload: AdminJWTPayload) -> str   (ADMIN_JWT_SECRET)
-#     generate_user_jwt(payload: UserJWTPayload)   -> str   (USER_JWT_SECRET)
-#     oauth2_schema = HTTPBearer()
-#     validate_admin_jwt(header=Depends(oauth2_schema)) -> AdminJWTPayload, eller 401
-#     validate_user_jwt(header=Depends(oauth2_schema))  -> UserJWTPayload, eller 401
-#
-#   MFA:
-#     generate_mfa_code() -> str med 6 siffer, laget med modulen "secrets" (IKKE "random")
-#     Koden hashes med hash_password() før den lagres, på samme måte som et passord.
+# Here we are holding the security funcions to be used by other parts of the application.
+
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from passlib.context import CryptContext
+from passlib.context import CryptContext
+from pydantic import SecretStr
+from jose import jwt
+from pygments import token
+from config import Settings
+from utils.data_types import AdminJWTPayload
+
+settings = Settings()
+
+
+def hash_context() -> CryptContext:
+    return CryptContext(schemes=["bcrypt", "sha256_crypt", "argon2"], deprecated="auto")
+
+
+def hash_password(password: SecretStr) -> str:
+    context = hash_context()
+    return context.hash(password.get_secret_value())
+
+
+def verify_password(password: SecretStr, hashed_password: str) -> bool:
+    context = hash_context()
+    return context.verify(password.get_secret_value(), hashed_password)
+
+
+def verify_and_update_password(password: SecretStr, hashed_password: str) -> tuple[bool, str]:
+    context = hash_context()
+    verified, new_hash = context.verify_and_update(password.get_secret_value(), hashed_password)
+    if new_hash is not None:
+        hashed_password = new_hash
+    return verified, hashed_password
+
+
+def generate_jwt(payload: AdminJWTPayload) -> str:
+    return jwt.encode(payload.model_dump(),
+                      settings.ADMIN_JWT_SECRET,
+                      algorithm=settings.JWT_ALGORITHM)
+
+
+# This is a JWT token validation scheme for FastAPI endpoints.
+# HTTPBearer scheme is used to extract the JWT token from the Authorization header.
+# It returns a reponse model called HTTPAuthorizationCredentials containing the extracted JWT token.
+oauth2_schema = HTTPBearer()
+
+
+def validate_jwt_token(header: HTTPAuthorizationCredentials = Depends(oauth2_schema)) -> AdminJWTPayload:
+    # Extract the JWT token from the Authorization header and validate it.
+    try:
+        # Decode the JWT token using the secret and algorithm specified in the settings.
+        payload_data = jwt.decode(header.credentials,
+                                  settings.ADMIN_JWT_SECRET,
+                                  algorithms=settings.JWT_ALGORITHM)
+        # Return the decoded payload as an instance of AdminJWTPayload.
+        return AdminJWTPayload(**payload_data)
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid JWT token.")

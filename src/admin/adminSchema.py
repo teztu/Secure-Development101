@@ -1,14 +1,28 @@
-# Request- og response-modeller for admin-endepunktene.
-# Mønster: lærerens adminSchema.py. Bruk EmailStr for e-post og SecretStr for passord og koder.
-#
-# HVA SKAL HER:
-#   AdminRegData(name, email, password)
-#   AdminRegResponse(message, name, email)
-#
-#   AdminMFARequestData(email, password)       <- nytt
-#   AdminMFARequestResponse(message)           <- nytt
-#
-#   AdminLoginData(email, password, mfa_code)  <- mfa_code er nytt
-#   AdminLoginResponse(message, token)
-#
-#   AdminInfoResponse(message, admin_payload: dict)
+from pydantic import BaseModel, EmailStr, SecretStr
+
+
+class AdminRegData(BaseModel):
+    name: str
+    email: EmailStr
+    password: SecretStr
+
+
+class AdminRegResponse(BaseModel):
+    message: str = "Admin registered successfully."
+    name: str
+    email: EmailStr
+
+
+class AdminLoginData(BaseModel):
+    email: EmailStr
+    password: SecretStr
+
+
+class AdminLoginResponse(BaseModel):
+    message: str = "Admin logged in successfully."
+    token: str
+
+
+class AdminValidateResponse(BaseModel):
+    message: str = "Admin token is valid."
+    admin_payload: dict
