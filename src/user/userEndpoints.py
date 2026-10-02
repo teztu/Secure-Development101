@@ -51,12 +51,10 @@ def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
         db.commit()
     except Exception as e:
         db.rollback()
-        logger.error(f"Error registering user: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
     # db.add_user(user_reg_data)  # This line is now redundant and should be removed
     db.refresh(new_user)
     print(new_user)
-    #logger.info(f"User registered: {user_reg_data.email}")
     return UserRegResponse(
         name=user_reg_data.name,
         email=user_reg_data.email
@@ -70,10 +68,12 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     # First we verify the email and that the user exists in the database.
     user = db.query(User).filter(User.email == user_login_data.email).first()
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
     # now time to verify the password
-    if not verify_and_update_password(user_login_data.password, user.hashed_password):
+    verified, updated_hash = verify_and_update_password(user_login_data.password, user.hashed_password)
+    if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
+
 
     # Generating JWT to return to the user
     payload = UserJWTPayload(email=user.email)

@@ -51,12 +51,10 @@ def register_admin(admin_reg_data: AdminRegData, db=Depends(get_db)):
         db.commit()
     except Exception as e:
         db.rollback()
-        logger.error(f"Error registering admin: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
     # db.add_admin(admin_reg_data)  # This line is now redundant and should be removed
     db.refresh(new_admin)
     print(new_admin)
-    #logger.info(f"Admin registered: {admin_reg_data.email}")
     return AdminRegResponse(
         name=admin_reg_data.name,
         email=admin_reg_data.email
@@ -72,7 +70,8 @@ def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
     if not admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
     # now time to verify the password
-    if not verify_and_update_password(admin_login_data.password, admin.hashed_password):
+    verified, updated_hash = verify_and_update_password(admin_login_data.password, admin.hashed_password)
+    if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
 
     # Generating JWT to return to the user
