@@ -20,7 +20,7 @@ class Admin(Base):
     note = Column(Columns.NOTE, String, nullable=True)
     mfa_hash=Column(Columns.MFA_HASH, String, nullable=False)
     mfa_expiry=Column(Columns.MFA_EXPIRY, TIMESTAMP(timezone=True), nullable=False, )
-    mfa_attempts=Column(Columns.MFA_ATTEMPTS, Integer, nullable=False, default=0)
+    mfa_attempts=Column(Columns.MFA_ATTEMPTS, Integer, nullable=True, default=0)
 
 class User(Base):
     __tablename__=Tables.USER
