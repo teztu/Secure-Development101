@@ -73,14 +73,29 @@ def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
     admin = db.query(Admin).filter(Admin.email == admin_login_data.email).first()
     if not admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
-    # now time to verify the password AND mfa
+    # now time to verify the password
     verified, updated_hash = verify_and_update_password(admin_login_data.password, admin.hashed_password)
-    verified_mfa=verify_mfa(admin_login_data.mfa_code, admin.mfa_hash):
-    if not verified_mfa:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid MFA code.")
+
     if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
 
+    #validating
+    if (admin.mfa_hash is None or admin.mfa_expiry is None
+            or datetime.now(timezone.utc) >= admin.mfa_expiry
+            or admin.mfa_attempts >= 5):
+        raise HTTPException(status_code=401, detail="Request a new MFA code.")
+    #verification of MFA
+    verified_mfa = verify_mfa(admin_login_data.mfa_code, admin.mfa_hash)
+    if not verified_mfa:
+        admin.mfa_attempts += 1 #counter
+        db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid MFA code.")
+
+    #after verification consume mfa code
+    admin.mfa_hash = None
+    admin.mfa_expiry = None
+    admin.mfa_attempts = 0
+    db.commit()
     # Generating JWT to return to the user
     payload = AdminJWTPayload(email=admin.email)
     jwt_token = generate_jwt(payload)
