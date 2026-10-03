@@ -11,7 +11,8 @@ from src.admin.adminSchema import AdminRegData, AdminLoginData, AdminRegResponse
 from utils.data_types import AdminJWTPayload
 from utils.db_model import Admin
 from utils.db import get_db
-
+from datetime import datetime, timedelta, timezone
+from utils.security import verify_mfa
 
 
 admin_router = APIRouter(prefix=Endpoints.ADMIN, tags=["admin"])
@@ -53,6 +54,7 @@ def register_admin(admin_reg_data: AdminRegData, db=Depends(get_db)):
         db.commit()
     except Exception as e:
         db.rollback()
+        #print(f"Error registering admin: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
     # db.add_admin(admin_reg_data)  # This line is now redundant and should be removed
     db.refresh(new_admin)
@@ -71,8 +73,9 @@ def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
     admin = db.query(Admin).filter(Admin.email == admin_login_data.email).first()
     if not admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
-    # now time to verify the password
+    # now time to verify the password AND mfa
     verified, updated_hash = verify_and_update_password(admin_login_data.password, admin.hashed_password)
+    verify_mfa=admin_login_data.mfa_code.get_secret_value()
     if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
 
@@ -116,6 +119,7 @@ def delete_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
 
 @admin_router.post(Endpoints.MFA,status_code=status.HTTP_204_NO_CONTENT)
 def request_mfa(admin_mfa_data: AdminMFAData, db=Depends(get_db)):
+
     # First we verify the email and that the user exists in our database.
     admin = db.query(Admin).filter(Admin.email == admin_mfa_data.email).first()
     if not admin:
@@ -124,11 +128,20 @@ def request_mfa(admin_mfa_data: AdminMFAData, db=Depends(get_db)):
     verified, updated_hash = verify_and_update_password(admin_mfa_data.password, admin.hashed_password)
     if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password/mail.")
-    #generate code and send mail after verification
-    code=generate_mfa_code()
-    send_mfa_email(admin.email, code)
-    return AdminMFAResponse(
-        message="MFA code sent."
-    )
+
+    # generate code and send mail after verification
+    code = generate_mfa_code()
+    admin.hashed_password = updated_hash
+    admin.mfa_hash = hash_mfa_code(code)
+    admin.mfa_expiry = datetime.now(timezone.utc) + timedelta(minutes=5)  # code only lasts 5 minutes
+    admin.mfa_attempts = 0  # set to 0 when init mfa request
+    try:
+        send_mfa_email(admin.email, code)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="MFA error.")
+
+    return AdminMFAResponse(message="MFA code sent.")
 
 

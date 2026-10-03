@@ -32,6 +32,7 @@ def get_ethereal_smtp(host: str = 'smtp.ethereal.email', port: int = 587):
 
 
 def send_mfa_email(to_addrs, code):
+
     from_addr = settings.ETHEREAL_USERNAME
     msg = EmailMessage()
     msg.set_content(code)
@@ -43,6 +44,7 @@ def send_mfa_email(to_addrs, code):
     try:
         with get_ethereal_smtp() as s:
             s.send_message(msg)
+
     except Exception as e:
         raise RuntimeError("Failed to connect to SMTP server.") from e
 

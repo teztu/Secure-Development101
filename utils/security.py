@@ -12,6 +12,7 @@ from config import Settings
 from utils.data_types import AdminJWTPayload, UserJWTPayload
 import secrets
 import hashlib
+import hmac
 
 settings = Settings()
 
@@ -83,3 +84,7 @@ def generate_mfa_code():
 
 def hash_mfa_code(mfa_code):
     return hashlib.sha256(mfa_code.encode()).hexdigest()
+
+def verify_mfa(mfa_code: SecretStr, hashed_mfa: str):
+    code_hash = hash_mfa_code(mfa_code.get_secret_value())
+    return hmac.compare_digest(code_hash, hashed_mfa)

@@ -18,9 +18,9 @@ class Admin(Base):
     updated_at = Column(Columns.UPDATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     deleted_at = Column(Columns.DELETED_AT, TIMESTAMP(timezone=True), nullable=True, server_default=None)
     note = Column(Columns.NOTE, String, nullable=True)
-    mfa_hash=Column(Columns.MFA_HASH, String, nullable=False)
-    mfa_expiry=Column(Columns.MFA_EXPIRY, TIMESTAMP(timezone=True), nullable=False, )
-    mfa_attempts=Column(Columns.MFA_ATTEMPTS, Integer, nullable=True, default=0)
+    mfa_hash=Column(Columns.MFA_HASH, String, nullable=True)
+    mfa_expiry=Column(Columns.MFA_EXPIRY, TIMESTAMP(timezone=True), nullable=True, )
+    mfa_attempts=Column(Columns.MFA_ATTEMPTS, Integer, nullable=False, default=0)
 
 class User(Base):
     __tablename__=Tables.USER
@@ -34,4 +34,5 @@ class User(Base):
     note = Column(Columns.NOTE, String, nullable=True)
 
 
-Base.metadata.create_all(bind=Engine)
+if __name__ == "__main__":
+    Base.metadata.create_all(bind=Engine)
