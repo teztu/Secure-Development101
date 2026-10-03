@@ -1,9 +1,9 @@
 # Here we are holding the security funcions to be used by other parts of the application.
 
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from passlib.context import CryptContext
+
 from passlib.context import CryptContext
 from pydantic import SecretStr
 from jose import jwt
@@ -11,6 +11,7 @@ from pygments import token
 from config import Settings
 from utils.data_types import AdminJWTPayload, UserJWTPayload
 import secrets
+import hashlib
 
 settings = Settings()
 
@@ -80,3 +81,5 @@ def validate_jwt_user_token(header: HTTPAuthorizationCredentials = Depends(oauth
 def generate_mfa_code():
     return secrets.token_hex(3)
 
+def hash_mfa_code(mfa_code):
+    return hashlib.sha256(mfa_code.encode()).hexdigest()
