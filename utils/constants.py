@@ -1,38 +1,15 @@
-#constants brukes til å lage felles navn som importeres inn i endepunkter
-#dette gjøres for å holde alt felles
-#EKSMEPEL:
-#from utils.constants import Endpoints
-
-#@user_router.post(Endpoints.LOGIN)     # blir til "/login"
-
-
-class Endpoints:
-    ADMIN = "/admin"
-    ROOT = "/"
-    USER = "/user"
-    REGISTER = "/register"
-    LOGIN = "/login"
-    VALIDATE = "/validate"
-    INFO= "/info"
-    DELETE= "/delete"
-    MFA= "/MFA"
-
-
-class Tables:
-    ADMIN = "admin"
-    USER = "user"
-
-
-class Columns:
-    ADMIN_ID = "admin_id"
-    USER_ID= "user_id"
-    EMAIL = "email"
-    HASHED_PASSWORD = "hashed_password"
-    NAME = "name"
-    CREATED_AT = "created_at"
-    UPDATED_AT = "updated_at"
-    DELETED_AT = "deleted_at"
-    NOTE = "note"
-    MFA_HASH="mfa_hash"
-    MFA_EXPIRY="mfa_expiry"
-    MFA_ATTEMPTS="mfa_attempts"
+# Alle faste strenger samles her (lærerens sjekkliste punkt 1).
+# Endrer du en URL eller et kolonnenavn, gjør du det ett sted.
+#
+# HVA SKAL HER:
+#   class Endpoints:
+#       ROOT, ADMIN, USER, REGISTER, LOGIN, INFO (eller VALIDATE som læreren), REQUEST_MFA
+#
+#   class Tables:
+#       ADMIN, USER
+#       OBS: "user" er et reservert ord i Postgres. Bruk heller "users".
+#
+#   class Columns:
+#       ADMIN_ID, USER_ID, EMAIL, NAME, HASHED_PASSWORD,
+#       CREATED_AT, UPDATED_AT, DELETED_AT,
+#       MFA_CODE_HASH, MFA_EXPIRES_AT, MFA_ATTEMPTS

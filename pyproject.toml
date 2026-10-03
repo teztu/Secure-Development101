@@ -1,16 +1,27 @@
 [project]
-name = "mc101task1"
+name = "task1"
 version = "0.1.0"
-description = ""
+description = "MC101 Task 1 - Authentication API for a voting system"
 authors = [
-    {name = "Nicolas Cook",email = "nicowc@gmail.com"}
+    {name = "eksempelnavn", email = "eksempel@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["sqlalchemy (>=2.1.2,<3.0.0)", "pydantic-settings (>=2.15.0,<3.0.0)", "psycopg2-binary (>=2.9.13,<3.0.0)", "fastapi[all] (>=0.142.2,<0.143.0)", "pydantic (>=2.13.5,<3.0.0)", "passlib[all] (>=1.7.4,<2.0.0)", "bcrypt (>=3.2,<4.1)", "python-jose (>=3.5.0,<4.0.0)"]
+dependencies = [
+    "fastapi[all] (>=0.141.1,<0.142.0)",
+    "passlib[all] (>=1.7.4,<2.0.0)",
+    "bcrypt (>=3.2,<4.1)",
+    "python-jose (>=3.5.0,<4.0.0)",
+    "sqlalchemy (>=2.1.1,<3.0.0)",
+    "psycopg2-binary (>=2.9.13,<3.0.0)",
+    "alembic (>=1.20.0,<2.0.0)",
+]
 
+# Prosjektet er en applikasjon, ikke en pakke som skal publiseres.
+# Uten denne linjen feiler "poetry install" med "No file/folder found for package".
 [tool.poetry]
 package-mode = false
+
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
