@@ -10,6 +10,7 @@ from jose import jwt
 from pygments import token
 from config import Settings
 from utils.data_types import AdminJWTPayload, UserJWTPayload
+import secrets
 
 settings = Settings()
 
@@ -75,3 +76,7 @@ def validate_jwt_user_token(header: HTTPAuthorizationCredentials = Depends(oauth
         return UserJWTPayload(**payload_data)
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Invalid JWT token.")
+
+def generate_mfa_code():
+    return secrets.token_hex(3)
+
