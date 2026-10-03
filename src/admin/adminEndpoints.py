@@ -1,11 +1,13 @@
 # We will make fastaip router here for admins
 
 from fastapi import APIRouter, status, Depends, HTTPException
-from utils.security import validate_jwt_token, validate_jwt_user_token
-from utils.security import hash_password, verify_and_update_password, generate_jwt
+
+from utils.mfa_service import send_mfa_email
+from utils.security import validate_jwt_token, validate_jwt_user_token, hash_mfa_code
+from utils.security import hash_password, verify_and_update_password, generate_jwt, generate_mfa_code
 from utils.constants import Endpoints
 from src.admin.adminSchema import AdminRegData, AdminLoginData, AdminRegResponse, AdminLoginResponse, \
-    AdminValidateResponse
+    AdminValidateResponse, AdminMFAData, AdminMFAResponse
 from utils.data_types import AdminJWTPayload
 from utils.db_model import Admin
 from utils.db import get_db
@@ -113,15 +115,20 @@ def delete_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
 
 
 @admin_router.post(Endpoints.MFA,status_code=status.HTTP_204_NO_CONTENT)
-def request_mfa(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
-    # First we verify the email and that the user exists in the database.
-    admin = db.query(Admin).filter(Admin.email == admin_login_data.email).first()
+def request_mfa(admin_mfa_data: AdminMFAData, db=Depends(get_db)):
+    # First we verify the email and that the user exists in our database.
+    admin = db.query(Admin).filter(Admin.email == admin_mfa_data.email).first()
     if not admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
-    # now time to verify the password
-    verified, updated_hash = verify_and_update_password(admin_login_data.password, admin.hashed_password)
+    # now time to verify the password, checks if password matches the hashed admin password in our db
+    verified, updated_hash = verify_and_update_password(admin_mfa_data.password, admin.hashed_password)
     if not verified:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password/mail.")
+    #generate code and send mail after verification
+    code=generate_mfa_code()
+    send_mfa_email(admin.email, code)
+    return AdminMFAResponse(
+        message="MFA code sent."
+    )
 
-    #send MFA token to email
 
