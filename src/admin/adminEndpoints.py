@@ -75,7 +75,9 @@ def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
     # now time to verify the password AND mfa
     verified, updated_hash = verify_and_update_password(admin_login_data.password, admin.hashed_password)
-    verify_mfa=admin_login_data.mfa_code.get_secret_value()
+    verified_mfa=verify_mfa(admin_login_data.mfa_code, admin.mfa_hash):
+    if not verified_mfa:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid MFA code.")
     if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
 
