@@ -37,12 +37,13 @@ def send_mfa_email(to_addrs, code):
     msg.set_content(code)
     # me == the sender's email address
     # you == the recipient's email address
-    msg['Subject'] = "f'MFA Verification Code'"
+    msg["Subject"] = "MFA Verification Code"
     msg['From'] = from_addr
     msg['To'] = to_addrs
-
-    with get_ethereal_smtp() as s:
-        s.send_message(msg)
-        #s.quit()
+    try:
+        with get_ethereal_smtp() as s:
+            s.send_message(msg)
+    except Exception as e:
+        raise RuntimeError("Failed to connect to SMTP server.") from e
 
 
