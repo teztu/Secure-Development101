@@ -1,116 +1,31 @@
-# We will make fastaip router here for admins
-
-from fastapi import APIRouter, status, Depends, HTTPException
-from utils.security import validate_jwt_token, validate_jwt_user_token
-from utils.security import hash_password, verify_and_update_password, generate_jwt
-from utils.constants import Endpoints
-from src.admin.adminSchema import AdminRegData, AdminLoginData, AdminRegResponse, AdminLoginResponse, \
-    AdminValidateResponse
-from utils.data_types import AdminJWTPayload
-from utils.db_model import Admin
-from utils.db import get_db
-
-# Importing logger for logging purposes
-from logger import get_logger
-
-logger = get_logger()
-
-admin_router = APIRouter(prefix=Endpoints.ADMIN, tags=["admin"])
-
-
-# Checklist to have a good practice in endpoint desing,
-# 1. Read strgins like endpoints from a constant file
-# 2. Include status code
-# 3. Define request and response models for clarity and validation
-# 4. Use Depends for dependency injection, like database sessions or authentication.
-#    This will ensure endpoint pre-requesits like authenticatio has been done before the actual endpoint logic is executed.
-# 5. Pay attention to ignore files.
-# 6. Add packages with a package manager.
-
-
-# Registration endpoint
-@admin_router.post(Endpoints.REGISTER,
-                   status_code=status.HTTP_201_CREATED,
-                   response_model=AdminRegResponse)
-def register_admin(admin_reg_data: AdminRegData, db=Depends(get_db)):
-    # First we need to have db somewhere to save this info
-    # We NEVER save senstive information in a db as their inital form.
-    # Based on the future expected usecases, we may have 2 scenarios.
-    # 1. Saving credentials: We need to save them in an encrypted form which is not possible to
-    # decrypt them back, but meanwhile to verify them.
-    # 2. Savinf other information that requires decryption later, like messages:
-    # then we need to use a reversible encryption method, usually with addition secrets saved alongside.
-    # Hashing the password before saving
-    admin = db.query(Admin).filter(Admin.email == admin_reg_data.email).first()
-    if admin:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Admin with this email already exists.")
-
-    # admin_reg_data.password = hash_password(admin_reg_data.password)
-
-    try:
-        new_admin = Admin(**admin_reg_data.model_dump(exclude={"password"}),
-                          hashed_password=hash_password(admin_reg_data.password))
-        db.add(new_admin)
-        db.commit()
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Error registering admin: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
-    # db.add_admin(admin_reg_data)  # This line is now redundant and should be removed
-    db.refresh(new_admin)
-    print(new_admin)
-    #logger.info(f"Admin registered: {admin_reg_data.email}")
-    return AdminRegResponse(
-        name=admin_reg_data.name,
-        email=admin_reg_data.email
-    )
-
-
-@admin_router.post(Endpoints.LOGIN,
-                   status_code=status.HTTP_200_OK,
-                   response_model=AdminLoginResponse)
-def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
-    # First we verify the email and that the user exists in the database.
-    admin = db.query(Admin).filter(Admin.email == admin_login_data.email).first()
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
-    # now time to verify the password
-    if not verify_and_update_password(admin_login_data.password, admin.hashed_password):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
-
-    # Generating JWT to return to the user
-    payload = AdminJWTPayload(email=admin.email)
-    jwt_token = generate_jwt(payload)
-    return AdminLoginResponse(
-        token=jwt_token
-    )
-
-
-@admin_router.post(Endpoints.INFO,
-                   status_code=status.HTTP_200_OK,
-                   response_model=AdminValidateResponse)
-def validate_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)): #auth by checking validate_jwt token
-    admin = db.query(Admin).filter(Admin.email == admin_payload.email).first()
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
-    return AdminValidateResponse(
-        admin_payload=admin_payload.model_dump()
-    )
-
-
-
-
-@admin_router.delete(Endpoints.ROOT,
-                     status_code=status.HTTP_204_NO_CONTENT)
-def delete_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
-    admin = db.query(Admin).filter(Admin.email == admin_payload.email).first()
-    if not admin:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
-    try:
-        db.delete(admin)
-        db.commit()
-    except Exception as e:
-        db.rollback()
-       # logger.error(f"Error deleting admin: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
-    return {"message": "Admin deleted successfully."}
+# Admin-endepunktene.
+# Mønster: lærerens adminEndpoints.py og sjekklisten øverst i den filen.
+#   admin_router = APIRouter(prefix=Endpoints.ADMIN, tags=["admin"])
+#
+# HVA SKAL HER:
+#
+#   POST  /admin/register              201
+#     Avvis med 409 hvis e-posten finnes. Hash passordet og lagre.
+#
+#   POST  /admin/request-mfa           200   <- nytt
+#     1. Finn admin og verifiser passordet.
+#     2. Lag koden med generate_mfa_code().
+#     3. Lagre mfa_code_hash, mfa_expires_at (nå + MFA_CODE_EXPIRE_MINUTES) og mfa_attempts = 0.
+#     4. Send koden med send_mfa_email().
+#
+#   POST  /admin/login                 200
+#     1. Finn admin og verifiser passordet.
+#     2. Sjekk MFA: koden finnes, er ikke utløpt, og mfa_attempts < MFA_MAX_ATTEMPTS.
+#     3. Verifiser koden mot mfa_code_hash. Ved feil: mfa_attempts += 1, commit, og svar 401.
+#     4. Ved suksess: nullstill MFA-kolonnene, slik at koden bare kan brukes én gang.
+#        Returner token fra generate_admin_jwt().
+#
+#   GET   /admin/info        [Auth]    200
+#     Depends(validate_admin_jwt). Sjekk at admin finnes. Returner payload.
+#
+#   DELETE /admin/           [Auth]    204
+#     Depends(validate_admin_jwt). Slett admin. Ved feil: rollback og 500.
+#
+# SIKKERHET:
+#   Bruk SAMME feilmelding ("Invalid email or password.") når e-posten ikke finnes og når passordet er feil.
+#   Ellers kan login-endepunktet brukes til å finne ut hvilke e-poster som er registrert (user enumeration).
