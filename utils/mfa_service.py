@@ -13,8 +13,8 @@ from email.message import EmailMessage
 settings= Settings()
 
 #server connection
-def get_ethereal_smtp(self, host: str = 'smtp.ethereal.email', port: int = 587):
-    ethereal_server=SMTP.connect(host=settings.ETHEREAL_HOST, port=settings.ETHEREAL_PORT, timeout(5))
+def get_ethereal_smtp(host: str = 'smtp.ethereal.email', port: int = 587):
+    ethereal_server=SMTP(host=settings.ETHEREAL_HOST, port=settings.ETHEREAL_PORT, timeout=5)
 
 
     try:
