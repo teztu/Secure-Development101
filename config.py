@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine.url import URL
 from pydantic import SecretStr
+from smtplib import SMTP
 
 
 class Settings(BaseSettings):
@@ -16,6 +17,8 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
     ETHEREAL_USERNAME: str
     ETHEREAL_PASSWORD: str
+    ETHEREAL_HOST: str = 'smtp.ethereal.email'
+    ETHEREAL_PORT: int = 587
     #ETHEREAL_NAME: str
 
 
@@ -30,6 +33,7 @@ class Settings(BaseSettings):
             port=PORT if PORT is not None else self.POSTGRES_PORT,
             database=self.POSTGRES_DB
         )
+
 
 
     class Config:
