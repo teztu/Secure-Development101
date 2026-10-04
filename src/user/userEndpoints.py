@@ -83,7 +83,7 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     )
 
 
-@user_router.post(Endpoints.INFO,
+@user_router.get(Endpoints.INFO,
                    status_code=status.HTTP_200_OK,
                    response_model=UserValidateResponse)
 def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)): #auth
