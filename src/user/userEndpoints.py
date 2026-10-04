@@ -10,7 +10,8 @@ from utils.data_types import UserJWTPayload
 from utils.db_model import User
 from utils.db import get_db
 
-
+from loggercfg import get_logger
+logger= get_logger()
 
 user_router = APIRouter(prefix=Endpoints.USER, tags=["user"])
 
@@ -55,6 +56,7 @@ def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
     # db.add_user(user_reg_data)  # This line is now redundant and should be removed
     db.refresh(new_user)
     print(new_user)
+    logger.info("Useer registered: %s", user_reg_data.email)
     return UserRegResponse(
         name=user_reg_data.name,
         email=user_reg_data.email
@@ -78,6 +80,8 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     # Generating JWT to return to the user
     payload = UserJWTPayload(email=user.email)
     jwt_token = generate_user_jwt(payload)
+    #logging
+    logger.info("Useer logged in: %s", user_reg_data.email)
     return UserLoginResponse(
         token=jwt_token
     )
@@ -90,6 +94,7 @@ def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    logger.info("User info retrieved: %s", user_payload.email)
     return UserValidateResponse(
         user_payload=user_payload.model_dump()
     )
@@ -111,4 +116,5 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
         db.rollback()
        # logger.error(f"Error deleting user: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
+    logger.info("Useer deleted: %s", user_payload.email)
     return {"message": "User deleted successfully."}

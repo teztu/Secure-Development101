@@ -14,6 +14,8 @@ from utils.db import get_db
 from datetime import datetime, timedelta, timezone
 from utils.security import verify_mfa
 
+from loggercfg import get_logger
+logger= get_logger()
 
 admin_router = APIRouter(prefix=Endpoints.ADMIN, tags=["admin"])
 
@@ -59,6 +61,7 @@ def register_admin(admin_reg_data: AdminRegData, db=Depends(get_db)):
     # db.add_admin(admin_reg_data)  # This line is now redundant and should be removed
     db.refresh(new_admin)
     print(new_admin)
+    logger.info("Admin registered: %s", admin_reg_data.email)
     return AdminRegResponse(
         name=admin_reg_data.name,
         email=admin_reg_data.email
@@ -99,6 +102,9 @@ def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
     # Generating JWT to return to the user
     payload = AdminJWTPayload(email=admin.email)
     jwt_token = generate_jwt(payload)
+
+    #logger
+    logger.info("Admin login success: %s", admin_login_data.email)
     return AdminLoginResponse(
         token=jwt_token
     )
@@ -111,6 +117,7 @@ def validate_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)
     admin = db.query(Admin).filter(Admin.email == admin_payload.email).first()
     if not admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
+    logger.info("Admin info retrieved: %s", admin.email)
     return AdminValidateResponse(
         admin_payload=admin_payload.model_dump()
     )
@@ -131,6 +138,7 @@ def delete_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
         db.rollback()
        # logger.error(f"Error deleting admin: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
+    logger.info("Admin deleted: %s", admin_payload.email)
     return {"message": "Admin deleted successfully."}
 
 
@@ -159,6 +167,7 @@ def request_mfa(admin_mfa_data: AdminMFAData, db=Depends(get_db)):
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="MFA error.")
 
+    logger.info("Admin MFA sent: %s", admin_mfa_data.email)
     return AdminMFAResponse(message="MFA code sent.")
 
 
