@@ -81,7 +81,7 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     payload = UserJWTPayload(email=user.email)
     jwt_token = generate_user_jwt(payload)
     #logging
-    logger.info("Useer logged in: %s", user_login_data_data.email)
+    logger.info("Useer logged in: %s", user_login_data.email)
     return UserLoginResponse(
         token=jwt_token
     )
