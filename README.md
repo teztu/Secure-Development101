@@ -33,3 +33,9 @@ Task 1 will:
    `poetry install`
    `poetry update`
    `make poetry-export`
+4. Dockker
+   " Boot up your docker "
+   `docker compose up -d --build`
+   'docker compose ps'
+   "Two images should be running, one for your API, and one for the PostgreSQL"
+5. 
