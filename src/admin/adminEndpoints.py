@@ -104,7 +104,7 @@ def login_admin(admin_login_data: AdminLoginData, db=Depends(get_db)):
     )
 
 
-@admin_router.post(Endpoints.INFO,
+@admin_router.get(Endpoints.INFO,
                    status_code=status.HTTP_200_OK,
                    response_model=AdminValidateResponse)
 def validate_admin(admin_payload=Depends(validate_jwt_token), db=Depends(get_db)): #auth by checking validate_jwt token
