@@ -17,7 +17,7 @@ services:
       # Mount the current directory to /app in the container.
       - "./:/app"
       # Mount the logs volume to /logs in the container. The mc26-logs volume is defined at the bottom of this file.
-      - #".logs:/logs"
+      #- ".logs:/logs"
     # Loading environment variables from a file.
     env_file:
       - .env
