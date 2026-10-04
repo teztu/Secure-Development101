@@ -1,13 +1,14 @@
 # Docker compose is a file to define and manage multi-container Docker applications.
 # This file defines the services, networks, and volumes for the Docker application.
 services:
-  # Each service starts with a name. 
+  # Each service starts with a name.
   mc26:
-    # We either build an image first or use an image. 
+    # We either build an image first or use an image.
     # Here we are specifying the build context and Dockerfile for the service.
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
+    container_name: mc101task2_container
     # Exposing the ports for the service to be accessible from the host machine.
     ports:
       - "8000:8000"
