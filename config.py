@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     POSTGRES_PASSWORD: SecretStr
     POSTGRES_DB: str
     POSTGRES_HOST: str
-    POSTGRES_PORT: int = 5433
+    POSTGRES_PORT: int = 5432
     ETHEREAL_USERNAME: str
     ETHEREAL_PASSWORD: str
     ETHEREAL_HOST: str = 'smtp.ethereal.email'
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     #ETHEREAL_NAME: str
 
 
-    def get_postgres_url(self, HOST: str = None, PORT: int = 5433) -> str:
+    def get_postgres_url(self, HOST: str = None, PORT: int = 5432) -> str:
         # The format for the PostgreSQL URL is:
         # postgresql://<user>:<password>@<host>/<database>
         return URL.create(
