@@ -2,5 +2,7 @@
 __pycache__/
 logs/*.log
 .idea/
-|
-logger.py
+test_logger.py
+logs/
+.logs/
+
