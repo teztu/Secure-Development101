@@ -2,9 +2,10 @@ from enum import unique
 from gc import collect
 
 from utils.db import Base, Engine
-from sqlalchemy import Column, Integer, String, TIMESTAMP, func
-from utils.constants import Tables, Columns
+from sqlalchemy import Column, Integer, String, TIMESTAMP, func, ForeignKey
+from utils.constants import Tables, Columns, ForeignKeys
 from sqlalchemy.sql import func
+
 
 
 class Admin(Base):
@@ -32,6 +33,16 @@ class User(Base):
     updated_at = Column(Columns.UPDATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     deleted_at = Column(Columns.DELETED_AT, TIMESTAMP(timezone=True), nullable=True, server_default=None)
     note = Column(Columns.NOTE, String, nullable=True)
+
+class Candidate(Base):
+    __tablename__ = Tables.CANDIDATE
+
+    candidate_id=Column(Columns.CAND_ID, Integer, primary_key=True, unique=True, index=True)
+    candidate_name=Column(Columns.NAME, String, nullable=False)
+    candidate_email = Column(Columns.EMAIL, String, unique=True, index=True, nullable=False)
+
+    #relationship
+    admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True,)
 
 
 if __name__ == "__main__":
