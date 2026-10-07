@@ -7,7 +7,8 @@ from utils.security import validate_jwt_token, validate_jwt_user_token, hash_mfa
 from utils.security import hash_password, verify_and_update_password, generate_jwt, generate_mfa_code
 from utils.constants import Endpoints
 from src.admin.adminSchema import AdminRegData, AdminLoginData, AdminRegResponse, AdminLoginResponse, \
-    AdminValidateResponse, AdminMFAData, AdminMFAResponse, AdminRegisterCandidate, AdminRegisterCandidateData
+    AdminValidateResponse, AdminMFAData, AdminMFAResponse, AdminRegisterCandidateData, AdminRegisterCandidateData, \
+    CandidateResponse
 from utils.data_types import AdminJWTPayload
 from utils.db_model import Admin, Candidate
 from utils.db import get_db
@@ -173,14 +174,19 @@ def request_mfa(admin_mfa_data: AdminMFAData, db=Depends(get_db)):
 # Registration endpoint
 @admin_router.post(Endpoints.CANDIDATE,
                    status_code=status.HTTP_201_CREATED,
-                   response_model=AdminRegisterCandidate)
+                   response_model=AdminRegisterCandidateData)
 def register_candidate(register_candidate_data: AdminRegisterCandidateData, admin_payload=Depends(validate_jwt_token), db=Depends(get_db)):
     #making sure access belongs to admin
     admin = db.query(Admin).filter(Admin.email == admin_payload.email).first()
     if not admin:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Admin not found.")
 
-    try: #add new candidate
+    #avoid register candiates twice
+    candidate = db.query(Candidate).filter(Candidate.candidate_email == register_candidate_data.email).first()
+    if candidate:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Candidate with this email already exists.")
+
+    try: #add new cand
         new_candidate = Candidate(
             candidate_name=register_candidate_data.name,
             candidate_email=register_candidate_data.email,
@@ -190,14 +196,33 @@ def register_candidate(register_candidate_data: AdminRegisterCandidateData, admi
         db.commit()
     except Exception as e:
         db.rollback()
-        #print(f"Error registering candidate: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
 
     db.refresh(new_candidate)
-    print(new_candidate)
     logger.info("Candidate %s registered by: %s", new_candidate.candidate_id, admin_payload.email)
-    return AdminRegisterCandidate(
+    return AdminRegisterCandidateData(
         candidate_id=new_candidate.candidate_id,
         name=register_candidate_data.name,
         email=register_candidate_data.email,
+        admin_id=new_candidate.admin_id
     )
+
+
+@admin_router.get(Endpoints.CANDIDATE,
+                   status_code=status.HTTP_200_OK,
+                   response_model=CandidateResponse)
+def list_all(db=Depends(get_db)):
+    candidates=db.query(Candidate).all()
+    list_candidates = []
+    #iterate candidates and append to list
+    for candidate in candidates:
+        response = CandidateResponse(
+            candidate_id=candidate.candidate_id,
+            name=candidate.candidate_name,
+            email=candidate.candidate_email,
+            admin_id=candidate.admin_id,
+        )
+        list_candidates.append(response)
+
+    logger.info("Candidate list retrieved: %s")
+    return list_candidates
