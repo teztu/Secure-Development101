@@ -22,6 +22,7 @@ class Endpoints:
 class Tables:
     ADMIN = "admin"
     USER = "user"
+    CANDIDATE= "candidate"
 
 
 class Columns:
