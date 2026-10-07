@@ -45,5 +45,13 @@ class Candidate(Base):
     admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True)
 
 
+class Votes(Base):
+    __tablename__= Tables.VOTES
+    vote_id=Column(Columns.VOTE_ID, Integer, index=True, nullable=False, primary_key=True)
+    user_id = Column(Columns.USER_ID, Integer, unique=True, nullable=False)
+    # relationship
+    candidate_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ID), nullable=False)
+
+
 if __name__ == "__main__":
     Base.metadata.create_all(bind=Engine)

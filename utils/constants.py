@@ -23,6 +23,7 @@ class Tables:
     ADMIN = "admin"
     USER = "user"
     CANDIDATE= "candidate"
+    VOTES= "votes"
 
 
 class Columns:
@@ -39,6 +40,9 @@ class Columns:
     MFA_EXPIRY="mfa_expiry"
     MFA_ATTEMPTS="mfa_attempts"
     CANDIDATE_ID="candidate_id"
+    VOTE_ID="vote_id"
+
 
 class ForeignKeys:
     CANDIDATE_ADMIN = f"{Tables.ADMIN}.{Columns.ADMIN_ID}"
+    CANDIDATE_ID = f"{Tables.CANDIDATE}.{Columns.CANDIDATE_ID}"

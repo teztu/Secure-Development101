@@ -118,3 +118,41 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
     logger.info("Useer deleted: %s", user_payload.email)
     return {"message": "User deleted successfully."}
+
+
+
+# Registration endpoint
+@user_router.post(Endpoints.REGISTER,
+                   status_code=status.HTTP_201_CREATED,
+                   response_model=UserRegResponse)
+def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
+    # First we need to have db somewhere to save this info
+    # We NEVER save senstive information in a db as their inital form.
+    # Based on the future expected usecases, we may have 2 scenarios.
+    # 1. Saving credentials: We need to save them in an encrypted form which is not possible to
+    # decrypt them back, but meanwhile to verify them.
+    # 2. Savinf other information that requires decryption later, like messages:
+    # then we need to use a reversible encryption method, usually with addition secrets saved alongside.
+    # Hashing the password before saving
+    user = db.query(User).filter(User.email == user_reg_data.email).first()
+    if user:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User with this email already exists.")
+
+    # user_reg_data.password = hash_password(user_reg_data.password)
+
+    try:
+        new_user = User(**user_reg_data.model_dump(exclude={"password"}),
+                          hashed_password=hash_password(user_reg_data.password))
+        db.add(new_user)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
+    # db.add_user(user_reg_data)  # This line is now redundant and should be removed
+    db.refresh(new_user)
+    print(new_user)
+    logger.info("Useer registered: %s", user_reg_data.email)
+    return UserRegResponse(
+        name=user_reg_data.name,
+        email=user_reg_data.email
+    )
