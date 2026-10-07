@@ -30,7 +30,7 @@ class UserValidateResponse(BaseModel):
     user_payload: dict
 
 class UserVoteData(BaseModel):
-    vote: int #1 or 0
+    candidate_id: int
 
 
 class UserVoteResponse(BaseModel):
