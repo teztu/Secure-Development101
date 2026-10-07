@@ -36,12 +36,12 @@ class AdminValidateResponse(BaseModel):
     admin_payload: dict
 
 class AdminRegisterCandidateData(BaseModel):
+    message: str = "Candidate registered successfully."
     name: str
     email: EmailStr
 
 class CandidateResponse(BaseModel):
-    message: str = "Candidate registered successfully."
     candidate_id: int
     name: str
     email: EmailStr
-    admin_id: int
+    admin_id: int | None
