@@ -29,3 +29,12 @@ class UserValidateResponse(BaseModel):
     message: str = "User token is valid."
     user_payload: dict
 
+class UserVoteData(BaseModel):
+    vote: int #1 or 0
+
+
+class UserVoteResponse(BaseModel):
+    message: str = "User voted successfully."
+    vote_id: int
+    candidate_id: int
+
