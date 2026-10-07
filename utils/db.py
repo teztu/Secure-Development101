@@ -4,6 +4,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 from config import Settings
 
+
 settings = Settings() 
 
 # 1. First step is to create the engine. 
