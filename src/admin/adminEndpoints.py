@@ -212,6 +212,7 @@ def register_candidate(register_candidate_data: AdminRegisterCandidateData, admi
                    status_code=status.HTTP_200_OK,
                    response_model=CandidateResponse)
 def list_all(db=Depends(get_db)):
+    #no validaiton required
     candidates=db.query(Candidate).all()
     list_candidates = []
     #iterate candidates and append to list
@@ -223,6 +224,5 @@ def list_all(db=Depends(get_db)):
             admin_id=candidate.admin_id,
         )
         list_candidates.append(response)
-
     logger.info("Candidate list retrieved: %s")
     return list_candidates
