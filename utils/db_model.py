@@ -37,7 +37,7 @@ class User(Base):
 class Candidate(Base):
     __tablename__ = Tables.CANDIDATE
 
-    candidate_id=Column(Columns.CAND_ID, Integer, primary_key=True, unique=True, index=True)
+    candidate_id=Column(Columns.CANDIDATE_ID, Integer, primary_key=True, unique=True, index=True)
     candidate_name=Column(Columns.NAME, String, nullable=False)
     candidate_email = Column(Columns.EMAIL, String, unique=True, index=True, nullable=False)
 
