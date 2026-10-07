@@ -210,7 +210,7 @@ def register_candidate(register_candidate_data: AdminRegisterCandidateData, admi
 
 @admin_router.get(Endpoints.CANDIDATE,
                    status_code=status.HTTP_200_OK,
-                   response_model=CandidateResponse)
+                   response_model=list[CandidateResponse]) #list instead of a single candidate
 def list_all(db=Depends(get_db)):
     #no validaiton required
     candidates=db.query(Candidate).all()
@@ -224,5 +224,5 @@ def list_all(db=Depends(get_db)):
             admin_id=candidate.admin_id,
         )
         list_candidates.append(response)
-    logger.info("Candidate list retrieved: %s")
+    logger.info("Candidate list retrieved: %s", len(candidates))
     return list_candidates
