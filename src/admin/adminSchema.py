@@ -14,7 +14,6 @@ class AdminRegData(BaseModel):
     password: SecretStr
 
 
-
 class AdminRegResponse(BaseModel):
     message: str = "Admin registered successfully."
     name: str
@@ -32,7 +31,6 @@ class AdminLoginResponse(BaseModel):
     token: str
 
 
-
 class AdminValidateResponse(BaseModel):
     message: str = "Admin token is valid."
     admin_payload: dict
@@ -43,5 +41,7 @@ class AdminRegisterCandidateData(BaseModel):
 
 class CandidateResponse(BaseModel):
     message: str = "Candidate registered successfully."
+    candidate_id: int
     name: str
     email: EmailStr
+    admin_id: int
