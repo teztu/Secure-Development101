@@ -16,6 +16,7 @@ class Endpoints:
     INFO= "/info"
     DELETE= "/delete"
     MFA= "/MFA"
+    CANDIDATE= "/candidate"
 
 
 class Tables:
@@ -36,7 +37,7 @@ class Columns:
     MFA_HASH="mfa_hash"
     MFA_EXPIRY="mfa_expiry"
     MFA_ATTEMPTS="mfa_attempts"
-    CAND_ID="candidate_id"
+    CANDIDATE_ID="candidate_id"
 
 class ForeignKeys:
     CANDIDATE_ADMIN = f"{Tables.ADMIN}.{Columns.ADMIN_ID}"
