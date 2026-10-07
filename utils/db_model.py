@@ -42,7 +42,7 @@ class Candidate(Base):
     candidate_email = Column(Columns.EMAIL, String, unique=True, index=True, nullable=False)
 
     #relationship
-    admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True,)
+    admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True)
 
 
 if __name__ == "__main__":
