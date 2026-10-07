@@ -37,3 +37,11 @@ class AdminValidateResponse(BaseModel):
     message: str = "Admin token is valid."
     admin_payload: dict
 
+class AdminRegisterCandidateData(BaseModel):
+    name: str
+    email: EmailStr
+
+class CandidateResponse(BaseModel):
+    message: str = "Candidate registered successfully."
+    name: str
+    email: EmailStr
