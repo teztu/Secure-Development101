@@ -17,7 +17,7 @@ class Endpoints:
     DELETE= "/delete"
     MFA= "/MFA"
     CANDIDATE= "/candidate"
-    VOTE="/vote"
+    VOTES="/votes"
 
 
 class Tables:
