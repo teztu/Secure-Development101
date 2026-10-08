@@ -87,7 +87,7 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     )
 
 
-@user_router.get(Endpoints.INFO,
+@user_router.get(Endpoints.ROOT,
                    status_code=status.HTTP_200_OK,
                    response_model=UserValidateResponse)
 def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)): #auth
@@ -122,7 +122,7 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 
 
 #Votes endpoint
-@user_router.post(Endpoints.VOTE,
+@user_router.post(Endpoints.VOTES,
                    status_code=status.HTTP_201_CREATED,
                    response_model=UserVoteResponse)
 def register_vote(user_vote_data: UserVoteData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
