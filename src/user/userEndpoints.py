@@ -5,9 +5,9 @@ from utils.security import validate_jwt_user_token, generate_user_jwt
 from utils.security import hash_password, verify_and_update_password
 from utils.constants import Endpoints
 from src.user.userSchema import UserRegData, UserLoginData, UserRegResponse, UserLoginResponse, \
-    UserValidateResponse
+    UserValidateResponse, UserVoteData, UserVoteResponse
 from utils.data_types import UserJWTPayload
-from utils.db_model import User
+from utils.db_model import User, Votes
 from utils.db import get_db
 
 from loggercfg import get_logger
@@ -121,38 +121,37 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 
 
 
-# Registration endpoint
-@user_router.post(Endpoints.REGISTER,
+#Votes endpoint
+@user_router.post(Endpoints.VOTE,
                    status_code=status.HTTP_201_CREATED,
-                   response_model=UserRegResponse)
-def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
-    # First we need to have db somewhere to save this info
-    # We NEVER save senstive information in a db as their inital form.
-    # Based on the future expected usecases, we may have 2 scenarios.
-    # 1. Saving credentials: We need to save them in an encrypted form which is not possible to
-    # decrypt them back, but meanwhile to verify them.
-    # 2. Savinf other information that requires decryption later, like messages:
-    # then we need to use a reversible encryption method, usually with addition secrets saved alongside.
-    # Hashing the password before saving
-    user = db.query(User).filter(User.email == user_reg_data.email).first()
-    if user:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User with this email already exists.")
+                   response_model=UserVoteResponse)
+def register_vote(user_vote_data: UserVoteData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    #check if user exist
+    user = db.query(User).filter(User.email == user_payload.email).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
 
-    # user_reg_data.password = hash_password(user_reg_data.password)
+    vote = db.query(Votes).filter(Votes.user_id == user.user_id).first()
+    # if user has no vote try
+    if not vote:
 
-    try:
-        new_user = User(**user_reg_data.model_dump(exclude={"password"}),
-                          hashed_password=hash_password(user_reg_data.password))
-        db.add(new_user)
-        db.commit()
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
-    # db.add_user(user_reg_data)  # This line is now redundant and should be removed
-    db.refresh(new_user)
-    print(new_user)
-    logger.info("Useer registered: %s", user_reg_data.email)
-    return UserRegResponse(
-        name=user_reg_data.name,
-        email=user_reg_data.email
-    )
+        try:  # add new vote
+            new_vote = Votes(
+                user_id=user.user_id,
+                candidate_id=user_vote_data.candidate_id
+            )
+            db.add(new_vote)
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
+
+        db.refresh(new_vote)
+        logger.info("Vote registered: %s", user_vote_data.candidate_id)
+        return UserVoteResponse(
+            vote_id=new_vote.vote_id,
+            candidate_id=user_vote_data.candidate_id
+
+        )
+    else:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User has already voted.")
