@@ -155,3 +155,4 @@ def register_vote(user_vote_data: UserVoteData, user_payload=Depends(validate_jw
         )
     else:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User has already voted.")
+
