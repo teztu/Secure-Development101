@@ -122,7 +122,7 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 
 
 #Votes endpoint
-@user_router.post(Endpoints.VOTES,
+@user_router.post(Endpoints.VOTE,
                    status_code=status.HTTP_201_CREATED,
                    response_model=UserVoteResponse)
 def register_vote(user_vote_data: UserVoteData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):

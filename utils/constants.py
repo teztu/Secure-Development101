@@ -18,6 +18,7 @@ class Endpoints:
     MFA= "/MFA"
     CANDIDATE= "/candidate"
     VOTES="/votes"
+    VOTE="/vote"
 
 
 class Tables:
