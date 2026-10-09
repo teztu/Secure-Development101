@@ -1,21 +1,26 @@
 poetry-export:
 	poetry export -f requirements.txt --output requirements.txt --without-hashes
+test-api:
+	docker compose -f docker-compose.test.yml down --remove-orphans
+	docker compose -f docker-compose.test.yml build
+	docker compose -f docker-compose.test.yml up --abort-on-container-exit --remove-orphans
+build-docker:
+	docker compose build
 
-# build-docker:
-# 	docker build -t mc26-image .
+start-docker:
+	docker compose up -d
 
-# create-volume-logs:
-# 	docker volume create mc26-logs
+stop-docker:
+	docker compose down
 
-# run-docker:
-# 	docker run --name mc26 -p 8000:8000 -v "./:/app" -v "mc26-logs:/logs" mc26-image
+restart-docker:
+	docker compose down
+	docker compose up -d --build
 
-# start-docker:
-# 	docker start mc26 && docker attach mc26
+test-docker:
+	docker compose -p mc101-test -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from pytest
 
-# stop-docker:
-# 	docker stop mc26 && docker rm mc26
+stop-test-docker:
+	docker compose -p mc101-test -f docker-compose.test.yml down
 
-# restart-docker:
-# 	make stop-docker
-# 	make run-docker
+

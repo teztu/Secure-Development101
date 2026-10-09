@@ -21,9 +21,7 @@ class Settings(BaseSettings):
     ETHEREAL_PORT: int = 587
     #ETHEREAL_NAME: str
 
-    #testenvironment
-    MFA_TEST_MODE: bool = False
-    MFA_TEST_CODE: str = ""
+
 
 
 
