@@ -18,6 +18,7 @@ restart-docker:
 	docker compose up -d --build
 
 test-docker:
+	docker compose -p mc101-test -f docker-compose.test.yml down -v --remove-orphans
 	docker compose -p mc101-test -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from pytest
 
 stop-test-docker:

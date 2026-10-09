@@ -47,3 +47,14 @@ def test_admin_registration(admin_data):
     payload["password"] = admin_data.password.get_secret_value()
     response = client.post("/admin/register", json=payload)
     assert response.status_code == 201
+
+
+def test_candidate_registration():
+    #checks if endpoint is protected
+    response = client.post("/admin/candidate", json={"name": "candidate1", "email": "candidate1@example.com"})
+    assert response.status_code == 401
+
+def test_votes():
+    response = client.get("/votes")
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
