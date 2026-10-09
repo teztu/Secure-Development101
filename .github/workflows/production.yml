@@ -14,7 +14,7 @@ jobs:
         - name: Build and run the tests
           run: |
             echo "Running tests..."
-            make test
+            make test-docker
 
     build_and_deploy:
 
@@ -35,6 +35,9 @@ jobs:
           PRODUCTION_SERVER_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
           PRODUCTION_SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          USER_JWT_SECRET: ${{ secrets.USER_JWT_SECRET }}
+          ETHEREAL_USERNAME: ${{ secrets.ETHEREAL_USERNAME }}
+          ETHEREAL_PASSWORD: ${{ secrets.ETHEREAL_PASSWORD }}
         steps:
         - name: Checkout repository
           uses: actions/checkout@v3
@@ -62,7 +65,7 @@ jobs:
             context: ./nginx
             file: ./nginx/Dockerfile.nginx
             push: true
-            tags: ghcr.io/siamak-khatami/ournginx26:latest
+            tags: ghcr.io/teztu/mc101-nginx:latest
 
         - name: Make the ssh file for ssh connection with our ssh from azure
           run: |
