@@ -4,14 +4,14 @@ services:
   # Each service starts with a name.
   mc26:
     # We either build an image first or use an image.
-    # Here we are specifying the build context and Dockerfile for the service.
+    # Here we are specifying the build context and Dockerfile.nginx for the service.
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: mc101task2_container
-    # Exposing the ports for the service to be accessible from the host machine.
-    ports:
-      - "8000:8000"
+    #container_name: mc101task2_container
+    deploy:
+      replicas: 2
+      #backend is accessible through nginx, and not the port
     # Mounting volumes for persistent storage and logs.
     volumes:
       # Mount the current directory to /app in the container.
@@ -27,9 +27,17 @@ services:
       python -c "from utils.db_model import Admin; from utils.db import Base, Engine; Base.metadata.create_all(bind=Engine)" &&
       uvicorn main:voting_app --host 0.0.0.0 --port 8000 --reload
       '
+
     depends_on:
       voting_db:
         condition: service_healthy #checks if database container is healthy before running
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile.nginx.nginx
+    container_name: nginx_container_task5
+    ports:
+      - "80:80"
   voting_db:
     image: postgres:18.6
     container_name: voting_db_container
@@ -47,7 +55,13 @@ services:
       timeout: 3s
       retries: 15
 
+
 volumes:
   # Define the mc26-logs volume for persistent log storage. This equals to docker create volume mc26-logs.
   mc26-logs:
   voting_app_db_data:
+
+
+#networks:
+  #mc26-network:
+    #driver: bridge
