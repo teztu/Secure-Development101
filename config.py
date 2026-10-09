@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     ETHEREAL_PORT: int = 587
     #ETHEREAL_NAME: str
 
+    #testenvironment
+    MFA_TEST_MODE: bool = False
+    MFA_TEST_CODE: str = ""
+
+
+
 
     def get_postgres_url(self, HOST: str = None, PORT: int = 5432) -> str:
         # The format for the PostgreSQL URL is:
