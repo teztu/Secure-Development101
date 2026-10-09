@@ -5,5 +5,5 @@ logs/*.log
 test/test_logger.py
 logs/
 .logs/
-.env.test
+
 
