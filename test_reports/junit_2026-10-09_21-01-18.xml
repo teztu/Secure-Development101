@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="17" time="0.692" timestamp="2026-10-09T21:01:19.528758+00:00" hostname="99a12756b295"><testcase classname="test.basics_test" name="test_string_to_int" time="0.001" /><testcase classname="test.basics_test" name="test_example" time="0.000" /><testcase classname="test.basics_test" name="test_failure_example" time="0.000" /><testcase classname="test.basics_test" name="test_sum[1-1-2]" time="0.001" /><testcase classname="test.basics_test" name="test_sum[2-3-5]" time="0.000" /><testcase classname="test.basics_test" name="test_sum[10-5-15]" time="0.000" /><testcase classname="test.basics_test" name="test_using_fixture" time="0.000" /><testcase classname="test.basics_test" name="test_user_names[1-Alice]" time="0.000" /><testcase classname="test.basics_test" name="test_user_names[2-Bob]" time="0.000" /><testcase classname="test.basics_test" name="test_user_names[3-Charlie]" time="0.000" /><testcase classname="test.basics_test" name="test_converting_string_to_int" time="0.000" /><testcase classname="test.basics_test" name="test_exception" time="0.001" /><testcase classname="test.fastapi_test" name="test_read_main" time="0.010" /><testcase classname="test.fastapi_test" name="test_admin_registration[admin_data0]" time="0.017"><failure message="assert 409 == 201&#10; +  where 409 = &lt;Response [409 Conflict]&gt;.status_code">admin_data = AdminRegData(name='admin1', email='admin1@example.com', password=SecretStr('**********'))
+
+    @pytest.mark.parametrize(
+        "admin_data",
+        [
+            AdminRegData(email="admin1@example.com", name="admin1", password="password1"),
+            AdminRegData(email="admin2@example.com", name="admin2", password="password2"),
+        ]
+    )
+    def test_admin_registration(admin_data):
+        payload = admin_data.model_dump(exclude={"password"})
+        payload["password"] = admin_data.password.get_secret_value()
+        response = client.post("/admin/register", json=payload)
+&gt;       assert response.status_code == 201
+E       assert 409 == 201
+E        +  where 409 = &lt;Response [409 Conflict]&gt;.status_code
+
+test/fastapi_test.py:49: AssertionError</failure></testcase><testcase classname="test.fastapi_test" name="test_admin_registration[admin_data1]" time="0.004"><failure message="assert 409 == 201&#10; +  where 409 = &lt;Response [409 Conflict]&gt;.status_code">admin_data = AdminRegData(name='admin2', email='admin2@example.com', password=SecretStr('**********'))
+
+    @pytest.mark.parametrize(
+        "admin_data",
+        [
+            AdminRegData(email="admin1@example.com", name="admin1", password="password1"),
+            AdminRegData(email="admin2@example.com", name="admin2", password="password2"),
+        ]
+    )
+    def test_admin_registration(admin_data):
+        payload = admin_data.model_dump(exclude={"password"})
+        payload["password"] = admin_data.password.get_secret_value()
+        response = client.post("/admin/register", json=payload)
+&gt;       assert response.status_code == 201
+E       assert 409 == 201
+E        +  where 409 = &lt;Response [409 Conflict]&gt;.status_code
+
+test/fastapi_test.py:49: AssertionError</failure></testcase><testcase classname="test.fastapi_test" name="test_candidate_registration" time="0.003" /><testcase classname="test.fastapi_test" name="test_votes" time="0.004" /></testsuite></testsuites>
