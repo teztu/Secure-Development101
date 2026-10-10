@@ -5,7 +5,7 @@ from utils.security import validate_jwt_user_token, generate_user_jwt
 from utils.security import hash_password, verify_and_update_password
 from utils.constants import Endpoints
 from src.user.userSchema import UserRegData, UserLoginData, UserRegResponse, UserLoginResponse, \
-    UserValidateResponse, UserVoteData, UserVoteResponse, UserUpdateData
+    UserValidateResponse, UserVoteData, UserVoteResponse, UserUpdateData, UserInfoResponse
 from utils.data_types import UserJWTPayload
 from utils.db_model import User, Votes
 from utils.db import get_db
@@ -153,37 +153,22 @@ def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate
 
 #user endpoint for retrieving user information
 @user_router.get(Endpoints.ROOT,
-                   status_code=status.HTTP_201_CREATED,
-                   response_model=UserVoteResponse)
+                   status_code=status.HTTP_200_OK,
+                   response_model=UserInfoResponse)
 def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
 
-    vote = db.query(Votes).filter(Votes.user_id == user.user_id).first()
-    # if user has no vote try
-    if not vote:
-
-        try:  # add new vote
-            new_vote = Votes(
-                user_id=user.user_id,
-                candidate_id=user_vote_data.candidate_id
-            )
-            db.add(new_vote)
-            db.commit()
-        except Exception as e:
-            db.rollback()
-            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
-
-        db.refresh(new_vote)
-        logger.info("Vote registered: %s", user_vote_data.candidate_id)
-        return UserVoteResponse(
-            vote_id=new_vote.vote_id,
-            candidate_id=user_vote_data.candidate_id
-
-        )
     else:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User has already voted.")
+        logger.info("User information retrieved: %s", user.user_id)
+        return UserInfoResponse(
+            user_name=user.name,
+            user_email=user.email,
+            user_address=user.address
+        )
+
+
 
 

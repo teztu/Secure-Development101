@@ -32,14 +32,13 @@ class UserValidateResponse(BaseModel):
     user_payload: dict
 
 
-class UserVoteData(BaseModel):
-    candidate_id: int
 
 
-class UserVoteResponse(BaseModel):
-    message: str = "User voted successfully."
-    vote_id: int
-    candidate_id: int
+class UserInfoResponse(BaseModel):
+    message: str = "User info retrieved successfully."
+    name: str
+    email: EmailStr
+    address: str
 
 class UserUpdateData(BaseModel):
     address: str
