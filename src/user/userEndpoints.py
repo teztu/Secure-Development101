@@ -114,7 +114,6 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
         db.commit()
     except Exception as e:
         db.rollback()
-       # logger.error(f"Error deleting user: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
     logger.info("Useer deleted: %s", user_payload.email)
     return {"message": "User deleted successfully."}
