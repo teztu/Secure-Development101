@@ -11,3 +11,4 @@ class AdminJWTPayload(BaseModel):
 class UserJWTPayload(BaseModel):
     email: str
     exp: datetime = datetime.now() + timedelta(days=settings.USER_JWT_EXPIRE_DAYS)
+    token_version: int

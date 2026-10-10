@@ -21,6 +21,7 @@ class User(Base):
     updated_at = Column(Columns.UPDATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     deleted_at = Column(Columns.DELETED_AT, TIMESTAMP(timezone=True), nullable=True, server_default=None)
     note = Column(Columns.NOTE, String, nullable=True)
+    token_version = Column(Columns.TOKEN_VERSION, Integer, nullable=False, default=0, server_default="0",)
 
 class Candidate(Base):
     __tablename__ = Tables.CANDIDATE

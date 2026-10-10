@@ -12,6 +12,7 @@ class Endpoints:
     REGISTER = "/register"
     LOGIN = "/login"
     VALIDATE = "/validate"
+    LOGOUT = "/logout"
 
 
 
@@ -33,6 +34,7 @@ class Columns:
     DELETED_AT = "deleted_at"
     NOTE = "note"
     ADDRESS="address"
+    TOKEN_VERSION="token_version"
 
 
 class ForeignKeys:
