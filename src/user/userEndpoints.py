@@ -5,7 +5,7 @@ from utils.security import validate_jwt_user_token, generate_user_jwt
 from utils.security import hash_password, verify_and_update_password
 from utils.constants import Endpoints
 from src.user.userSchema import UserRegData, UserLoginData, UserRegResponse, UserLoginResponse, \
-    UserValidateResponse, UserVoteData, UserVoteResponse
+    UserValidateResponse, UserVoteData, UserVoteResponse, UserUpdateData
 from utils.data_types import UserJWTPayload
 from utils.db_model import User, Votes
 from utils.db import get_db
@@ -121,21 +121,35 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 
 
 #user endpoint for updating user information
-@user_router.delete(Endpoints.ROOT,
+@user_router.patch(Endpoints.ROOT,
                      status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
     try:
-        db.delete(user)
+        #we want to update whatever the user requested, if no change go to next change
+
+        if user_update_data.address:
+
+            user.address= user_update_data.address
+
+        if user_update_data.password:
+            new_password_hashed= hash_password(user_update_data.password)
+            user.hashed_password = new_password_hashed
+
         db.commit()
+
+
+
     except Exception as e:
+        #user changes that are not allowed are caught here
         db.rollback()
-       # logger.error(f"Error deleting user: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
-    logger.info("Useer deleted: %s", user_payload.email)
-    return {"message": "User deleted successfully."}
+
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Interanl Server Error.")
+
+    logger.info("Useer updated: %s", user_payload.email)
+    return {"message": "User updated successfully."}
 
 
 
@@ -143,7 +157,7 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 @user_router.get(Endpoints.UPDATE,
                    status_code=status.HTTP_201_CREATED,
                    response_model=UserVoteResponse)
-def update_user(user_vote_data: UserVoteData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+def update_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
