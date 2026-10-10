@@ -5,7 +5,7 @@ from utils.security import validate_jwt_user_token, generate_user_jwt
 from utils.security import hash_password, verify_and_update_password
 from utils.constants import Endpoints
 from src.user.userSchema import UserRegData, UserLoginData, UserRegResponse, UserLoginResponse, \
-    UserValidateResponse, UserUpdateData, UserInfoResponse, UserUpdateResponse
+    UserValidateResponse, UserUpdateData, UserInfoResponse, UserUpdateResponse, UserLogOutResponse
 from utils.data_types import UserJWTPayload
 from utils.db_model import User
 from utils.db import get_db
@@ -76,12 +76,16 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
     # now time to verify the password
     verified, updated_hash = verify_and_update_password(user_login_data.password, user.hashed_password)
+
     if not verified:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
     #we dont tell whehter someone managed to guess correct email or password if that would be the case
 
     # Generating JWT to return to the user
-    payload = UserJWTPayload(email=user.email)
+    payload = UserJWTPayload(
+        email=user.email,
+        token_version=user.token_version,
+    )
     jwt_token = generate_user_jwt(payload)
     #logging
     logger.info("Useer logged in: %s", user_login_data.email)
@@ -204,4 +208,25 @@ def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
 
 
 
+@user_router.post(Endpoints.LOGOUT,
+                  status_code=status.HTTP_200_OK,
+                  response_model=UserLogOutResponse))
+def logout_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    """
+    Logs out the authenticated user
+    Invalidates current tokens by changing token version
 
+    """
+    user = db.query(User).filter(User.email == user_payload.email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    #increase token version to invalidate
+    try:
+        user.token_version += 1
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Internal server error.")
+
+    logger.info("User logged out: %s", user.email)
+    return {"message": "User logged out successfully."}

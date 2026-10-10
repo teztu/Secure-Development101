@@ -48,3 +48,5 @@ class UserUpdateData(BaseModel):
 class UserUpdateResponse(BaseModel):
     message: str = "User updated successfully."
 
+class UserLogOutResponse(BaseModel):
+    message: str = "User logged out successfully."
