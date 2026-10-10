@@ -13,6 +13,7 @@ class Endpoints:
     LOGIN = "/login"
     VALIDATE = "/validate"
     LOGOUT = "/logout"
+    ACCOUNT= "/account"
 
 
 
@@ -41,5 +42,4 @@ class Columns:
 
 
 class ForeignKeys:
-    CANDIDATE_ADMIN = f"{Tables.ADMIN}.{Columns.ADMIN_ID}"
-    CANDIDATE_ID = f"{Tables.CANDIDATE}.{Columns.CANDIDATE_ID}"
+    ACCOUNT_USER = f"{Tables.USER}.{Columns.USER_ID}"
