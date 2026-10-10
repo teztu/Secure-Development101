@@ -1,6 +1,8 @@
 # This is the main entry point for the API using fastapi
 
 from fastapi import FastAPI
+
+from src.bank_account.accountEndpoints import bankaccount_router
 from utils.constants import Endpoints
 import uvicorn
 from src.user.userEndpoints import user_router
@@ -22,6 +24,7 @@ voting_app = FastAPI(
 
 # Attaching routers
 voting_app.include_router(user_router)
+voting_app.include_router(bankaccount_router)
 
 
 
