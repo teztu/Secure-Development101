@@ -20,6 +20,7 @@ class Endpoints:
 
 class Tables:
     USER = "user"
+    ACCOUNT= "account"
 
 
 
@@ -35,6 +36,8 @@ class Columns:
     NOTE = "note"
     ADDRESS="address"
     TOKEN_VERSION="token_version"
+    ACCOUNT_ID="account_id"
+    ACCOUNT_BALANCE= "balance"
 
 
 class ForeignKeys:

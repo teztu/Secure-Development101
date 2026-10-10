@@ -26,6 +26,12 @@ class User(Base):
 #eksmeple på FK
 ##relationship
 # #admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True)
+class Account(Base):
+    __tablename__=Tables.ACCOUNT
+    balance= Column(Columns.ACCOUNT_BALANCE, Integer, nullable=True, default=0, server_default="0")
+    note = Column(Columns.NOTE, String, nullable=True)
+
+
 
 
 
