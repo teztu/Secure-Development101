@@ -12,9 +12,7 @@ class Endpoints:
     REGISTER = "/register"
     LOGIN = "/login"
     VALIDATE = "/validate"
-    INFO= "/info"
-    DELETE= "/delete"
-    UPDATE= "/update"
+
 
 
 

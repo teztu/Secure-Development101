@@ -140,10 +140,8 @@ def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate
 
         db.commit()
 
-
-
     except Exception as e:
-        #user changes that are not allowed are caught here
+        #user changes that are not allowed are caught here and returns DB error
         db.rollback()
 
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Interanl Server Error.")
@@ -154,10 +152,10 @@ def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate
 
 
 #user endpoint for retrieving user information
-@user_router.get(Endpoints.UPDATE,
+@user_router.get(Endpoints.ROOT,
                    status_code=status.HTTP_201_CREATED,
                    response_model=UserVoteResponse)
-def update_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
