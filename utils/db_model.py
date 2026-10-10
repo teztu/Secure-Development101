@@ -2,7 +2,7 @@ from enum import unique
 from gc import collect
 
 from utils.db import Base, Engine
-from sqlalchemy import Column, Integer, String, TIMESTAMP, func, ForeignKey
+from sqlalchemy import Column, Integer, String, TIMESTAMP, func, ForeignKey, Numeric
 from utils.constants import Tables, Columns, ForeignKeys
 from sqlalchemy.sql import func
 
@@ -28,8 +28,11 @@ class User(Base):
 # #admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True)
 class Account(Base):
     __tablename__=Tables.ACCOUNT
-    balance= Column(Columns.ACCOUNT_BALANCE, Integer, nullable=True, default=0, server_default="0")
+
+    account_id= Column(Columns.ACCOUNT_ID, Integer, primary_key=True, index=True)
+    balance= Column(Columns.ACCOUNT_BALANCE, Numeric(12,2) ,nullable=False, default=0, server_default="0")
     note = Column(Columns.NOTE, String, nullable=True)
+    user_id = Column(Columns.USER_ID, Integer,ForeignKey(ForeignKeys.ACCOUNT_USER), unique=True, nullable=False)
 
 
 
