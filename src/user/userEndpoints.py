@@ -87,14 +87,14 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     )
 
 #validaiton
-@user_router.get(Endpoints.ROOT,
+@user_router.get(Endpoints.VALIDATE,
                    status_code=status.HTTP_200_OK,
                    response_model=UserValidateResponse)
 def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)): #auth
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
-    logger.info("User info retrieved: %s", user_payload.email)
+    logger.info("User validated: %s", user_payload.email)
     return UserValidateResponse(
         user_payload=user_payload.model_dump()
     )
