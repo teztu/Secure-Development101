@@ -62,7 +62,7 @@ def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
         email=user_reg_data.email
     )
 
-
+#login user
 @user_router.post(Endpoints.LOGIN,
                    status_code=status.HTTP_200_OK,
                    response_model=UserLoginResponse)
@@ -86,7 +86,7 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
         token=jwt_token
     )
 
-
+#validaiton
 @user_router.get(Endpoints.ROOT,
                    status_code=status.HTTP_200_OK,
                    response_model=UserValidateResponse)
@@ -102,7 +102,25 @@ def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_
 
 
 
+#user endpoint for deletion
+@user_router.delete(Endpoints.ROOT,
+                     status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    user = db.query(User).filter(User.email == user_payload.email).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    try:
+        db.delete(user)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+       # logger.error(f"Error deleting user: {e}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
+    logger.info("Useer deleted: %s", user_payload.email)
+    return {"message": "User deleted successfully."}
 
+
+#user endpoint for updating user information
 @user_router.delete(Endpoints.ROOT,
                      status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
@@ -121,11 +139,11 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 
 
 
-#Votes endpoint
-@user_router.post(Endpoints.VOTE,
+#user endpoint for retrieving user information
+@user_router.get(Endpoints.UPDATE,
                    status_code=status.HTTP_201_CREATED,
                    response_model=UserVoteResponse)
-def register_vote(user_vote_data: UserVoteData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+def update_user(user_vote_data: UserVoteData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -155,4 +173,5 @@ def register_vote(user_vote_data: UserVoteData, user_payload=Depends(validate_jw
         )
     else:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User has already voted.")
+
 

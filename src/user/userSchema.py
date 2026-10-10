@@ -5,8 +5,10 @@ from pydantic import BaseModel, EmailStr, SecretStr
 
 class UserRegData(BaseModel):
     name: str
+    address: str
     email: EmailStr
     password: SecretStr
+
 
 
 class UserRegResponse(BaseModel):
@@ -38,3 +40,7 @@ class UserVoteResponse(BaseModel):
     message: str = "User voted successfully."
     vote_id: int
     candidate_id: int
+
+class UserUpdateData(BaseModel):
+    address: str
+    password: SecretStr
