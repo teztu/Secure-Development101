@@ -14,7 +14,7 @@ class User(Base):
     __tablename__=Tables.USER
     user_id= Column(Columns.USER_ID, Integer, primary_key=True, index=True)
     email = Column(Columns.EMAIL, String, unique=True, index=True, nullable=False)
-    address = Column(Columns.EMAIL, String, nullable=False)
+    address = Column(Columns.ADDRESS, String, nullable=False)
     name= Column(Columns.NAME, String, nullable=False)
     hashed_password= Column(Columns.HASHED_PASSWORD,String, nullable=False)
     created_at = Column(Columns.CREATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
@@ -23,23 +23,10 @@ class User(Base):
     note = Column(Columns.NOTE, String, nullable=True)
     token_version = Column(Columns.TOKEN_VERSION, Integer, nullable=False, default=0, server_default="0",)
 
-class Candidate(Base):
-    __tablename__ = Tables.CANDIDATE
+#eksmeple på FK
+##relationship
+# #admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True)
 
-    candidate_id=Column(Columns.CANDIDATE_ID, Integer, primary_key=True, unique=True, index=True)
-    candidate_name=Column(Columns.NAME, String, nullable=False)
-    candidate_email = Column(Columns.EMAIL, String, unique=True, index=True, nullable=False)
-
-    #relationship
-    admin_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ADMIN, ondelete="SET NULL"), nullable=True)
-
-
-class Votes(Base):
-    __tablename__= Tables.VOTES
-    vote_id=Column(Columns.VOTE_ID, Integer, index=True, nullable=False, primary_key=True)
-    user_id = Column(Columns.USER_ID, Integer, unique=True, nullable=False)
-    # relationship
-    candidate_id = Column(Integer, ForeignKey(ForeignKeys.CANDIDATE_ID), nullable=False)
 
 
 if __name__ == "__main__":

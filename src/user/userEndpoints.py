@@ -210,7 +210,7 @@ def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
 
 @user_router.post(Endpoints.LOGOUT,
                   status_code=status.HTTP_200_OK,
-                  response_model=UserLogOutResponse))
+                  response_model=UserLogOutResponse)
 def logout_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
     Logs out the authenticated user
