@@ -5,9 +5,9 @@ from utils.security import validate_jwt_user_token, generate_user_jwt
 from utils.security import hash_password, verify_and_update_password
 from utils.constants import Endpoints
 from src.user.userSchema import UserRegData, UserLoginData, UserRegResponse, UserLoginResponse, \
-    UserValidateResponse, UserVoteData, UserVoteResponse, UserUpdateData, UserInfoResponse
+    UserValidateResponse, UserUpdateData, UserInfoResponse, UserUpdateResponse
 from utils.data_types import UserJWTPayload
-from utils.db_model import User, Votes
+from utils.db_model import User
 from utils.db import get_db
 
 from loggercfg import get_logger
@@ -31,19 +31,13 @@ user_router = APIRouter(prefix=Endpoints.USER, tags=["user"])
                    status_code=status.HTTP_201_CREATED,
                    response_model=UserRegResponse)
 def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
-    # First we need to have db somewhere to save this info
-    # We NEVER save senstive information in a db as their inital form.
-    # Based on the future expected usecases, we may have 2 scenarios.
-    # 1. Saving credentials: We need to save them in an encrypted form which is not possible to
-    # decrypt them back, but meanwhile to verify them.
-    # 2. Savinf other information that requires decryption later, like messages:
-    # then we need to use a reversible encryption method, usually with addition secrets saved alongside.
-    # Hashing the password before saving
+    """
+    Registers a user with their name, address, eamil and password
+
+    """
     user = db.query(User).filter(User.email == user_reg_data.email).first()
     if user:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User with this email already exists.")
-
-    # user_reg_data.password = hash_password(user_reg_data.password)
 
     try:
         new_user = User(**user_reg_data.model_dump(exclude={"password"}),
@@ -53,13 +47,13 @@ def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
-    # db.add_user(user_reg_data)  # This line is now redundant and should be removed
     db.refresh(new_user)
-    print(new_user)
-    logger.info("Useer registered: %s", user_reg_data.email)
+    #print(new_user)
+    logger.info("User registered: %s", user_reg_data.email)
     return UserRegResponse(
         name=user_reg_data.name,
-        email=user_reg_data.email
+        email=user_reg_data.email,
+        address= user_reg_data.address
     )
 
 #login user
@@ -67,6 +61,15 @@ def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
                    status_code=status.HTTP_200_OK,
                    response_model=UserLoginResponse)
 def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
+    """
+    User login, that first authenticates the user using their email and password
+    Returns a JWT token upon success login
+
+
+    :param user_login_data:
+    :param db:
+    :return:
+    """
     # First we verify the email and that the user exists in the database.
     user = db.query(User).filter(User.email == user_login_data.email).first()
     if not user:
@@ -74,8 +77,8 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     # now time to verify the password
     verified, updated_hash = verify_and_update_password(user_login_data.password, user.hashed_password)
     if not verified:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
-
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
+    #we dont tell whehter someone managed to guess correct email or password if that would be the case
 
     # Generating JWT to return to the user
     payload = UserJWTPayload(email=user.email)
@@ -91,6 +94,13 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
                    status_code=status.HTTP_200_OK,
                    response_model=UserValidateResponse)
 def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)): #auth
+    """
+    Validation endpoint, it validates the user by checking if the token and JWT token match and exists"
+
+    :param user_payload:
+    :param db:
+    :return:
+    """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
@@ -106,6 +116,13 @@ def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_
 @user_router.delete(Endpoints.ROOT,
                      status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    """
+    Deletes a user after authentication check
+
+    :param user_payload:
+    :param db:
+    :return:
+    """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
@@ -121,8 +138,18 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
 
 #user endpoint for updating user information
 @user_router.patch(Endpoints.ROOT,
-                     status_code=status.HTTP_204_NO_CONTENT)
+                     status_code=status.HTTP_200_OK,
+                     response_model=UserUpdateResponse)
 def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    """
+    Endpoint to update a authenticnated user
+    - Can update current address
+    - Can also update password, which will get hashed and stored safely
+    :param user_update_data:
+    :param user_payload:
+    :param db:
+    :return:
+    """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
@@ -155,6 +182,13 @@ def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate
                    status_code=status.HTTP_200_OK,
                    response_model=UserInfoResponse)
 def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    """
+    Endpoint to view the authenticated users profile
+    Will show name, email and address. Not password for security reasons.
+    :param user_payload:
+    :param db:
+    :return:
+    """
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -163,9 +197,9 @@ def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     else:
         logger.info("User information retrieved: %s", user.user_id)
         return UserInfoResponse(
-            user_name=user.name,
-            user_email=user.email,
-            user_address=user.address
+            name=user.name,
+            email=user.email,
+            address=user.address
         )
 
 

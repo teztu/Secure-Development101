@@ -15,6 +15,7 @@ class UserRegResponse(BaseModel):
     message: str = "User registered successfully."
     name: str
     email: EmailStr
+    address: str
 
 
 class UserLoginData(BaseModel):
@@ -41,5 +42,9 @@ class UserInfoResponse(BaseModel):
     address: str
 
 class UserUpdateData(BaseModel):
-    address: str
-    password: SecretStr
+    address: str | None = None
+    password: SecretStr | None = None
+
+class UserUpdateResponse(BaseModel):
+    message: str = "User updated successfully."
+
