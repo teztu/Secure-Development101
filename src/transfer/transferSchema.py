@@ -9,7 +9,7 @@ class TransferData(BaseModel):
     recipient_account_id: int
     sender_account_id: int
     transfer_amount: Decimal = Field(max_digits=12, decimal_places=2, gt=0)
-    secretnote: SecretStr
+    note: SecretStr
 
 
 class TransferResponse(BaseModel):
