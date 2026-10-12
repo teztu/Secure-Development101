@@ -20,7 +20,7 @@ class User(Base):
     created_at = Column(Columns.CREATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(Columns.UPDATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
     deleted_at = Column(Columns.DELETED_AT, TIMESTAMP(timezone=True), nullable=True, server_default=None)
-    note = Column(Columns.NOTE, String, nullable=True)
+    #note = Column(Columns.NOTE, String, nullable=True)
     token_version = Column(Columns.TOKEN_VERSION, Integer, nullable=False, default=0, server_default="0",)
 
 #eksmeple på FK
@@ -36,8 +36,12 @@ class Account(Base):
 
 class Transfer(Base):
     __tablename__=Tables.TRANSFER
-
-    note_id= Column(Columns.ACCOUNT_ID, Integer, primary_key=True, index=True)
+    transfer_id = Column(Columns.TRANSFER_ID, Integer, primary_key=True, index=True)
+    encrypted_note = Column(Columns.ENCRYPTED_NOTE, String, nullable=False)
+    transfer_amount = Column(Columns.TRANSFER_AMOUNT, Numeric(12,2) ,nullable=False, default=0, server_default="0")
+    created_at = Column(Columns.CREATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
+    recipient_id = Column(Columns.RECIPIENT_ID, Integer,ForeignKey(ForeignKeys.TRANSFER_ACCOUNT, ondelete="SET NULL"),nullable=True)
+    sender_id = Column(Columns.SENDER_ID, Integer,ForeignKey(ForeignKeys.TRANSFER_ACCOUNT, ondelete="SET NULL"), nullable=True)
 
 
 
