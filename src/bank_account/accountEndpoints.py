@@ -1,7 +1,8 @@
 from fastapi import APIRouter, status, Depends, HTTPException
 from utils.security import validate_jwt_user_token, validate_jwt_token
 from utils.constants import Endpoints
-from src.bank_account.accountSchema import AccountRegResponse, AccountDepositData, AccountDepositResponse
+from src.bank_account.accountSchema import AccountRegResponse, AccountDepositData, AccountDepositResponse, \
+    AccountResponse
 from utils.db_model import User, Account
 from utils.db import get_db
 
@@ -17,6 +18,9 @@ bankaccount_router = APIRouter(prefix=Endpoints.ACCOUNT, tags=["account"])
                    status_code=status.HTTP_201_CREATED,
                    response_model=AccountRegResponse)
 def register_account(user_payload=Depends(validate_jwt_user_token),db=Depends(get_db)):
+    """
+       Endpoint for registering a new bank account
+       """
     #search for user in db
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -39,3 +43,30 @@ def register_account(user_payload=Depends(validate_jwt_user_token),db=Depends(ge
         account=new_account.account_id,
 
     )
+
+@bankaccount_router.get(
+    Endpoints.ROOT,
+    status_code=status.HTTP_200_OK,
+    response_model=list[AccountResponse],
+)
+def get_all_accounts(user_payload=Depends(validate_jwt_user_token),
+                     db=Depends(get_db)):
+    """
+    Endpoint for showing all accounts belonging to the user
+    """
+    user = db.query(User).filter(User.email == user_payload.email).first()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    accounts = db.query(Account).filter(Account.user_id == user.user_id).all()
+    all_accounts = []
+
+    for account in accounts:
+
+            response = AccountResponse(
+                account_id=account.account_id,
+                balance=account.balance)
+            all_accounts.append(response)
+
+    logger.info("Accounts for %s retrieved", user_payload.email)
+    return all_accounts
+

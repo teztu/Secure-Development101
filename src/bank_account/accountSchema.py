@@ -20,3 +20,9 @@ class AccountDepositResponse(BaseMdoel):
     account_id: int
     new_balance : Decimal
 
+class AccountResponse(BaseModel):
+    account_id: int
+
+class AccountData(BaseModel):
+    account_id: int
+    current_balance: Decimal
