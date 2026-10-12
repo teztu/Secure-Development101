@@ -40,8 +40,8 @@ class Transfer(Base):
     encrypted_note = Column(Columns.ENCRYPTED_NOTE, String, nullable=False)
     transfer_amount = Column(Columns.TRANSFER_AMOUNT, Numeric(12,2) ,nullable=False, default=0, server_default="0")
     created_at = Column(Columns.CREATED_AT, TIMESTAMP(timezone=True), nullable=False, server_default=func.now())
-    RECIPIENT_ACCOUNT_ID = Column(Columns.RECIPIENT_ACCOUNT_ID, Integer,ForeignKey(ForeignKeys.TRANSFER_ACCOUNT, ondelete="SET NULL"),nullable=True)
-    SENDER_ACCOUNT_ID = Column(Columns.SENDER_ACCOUNT_ID, Integer,ForeignKey(ForeignKeys.TRANSFER_ACCOUNT, ondelete="SET NULL"), nullable=True)
+    recipient_account_id = Column(Columns.RECIPIENT_ACCOUNT_ID, Integer,ForeignKey(ForeignKeys.TRANSFER_ACCOUNT, ondelete="SET NULL"),nullable=True)
+    sender_account_id = Column(Columns.SENDER_ACCOUNT_ID, Integer,ForeignKey(ForeignKeys.TRANSFER_ACCOUNT, ondelete="SET NULL"), nullable=True)
 
 
 
