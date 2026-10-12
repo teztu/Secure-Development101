@@ -32,7 +32,7 @@ class Account(Base):
     account_id= Column(Columns.ACCOUNT_ID, Integer, primary_key=True, index=True)
     balance= Column(Columns.ACCOUNT_BALANCE, Numeric(12,2) ,nullable=False, default=0, server_default="0")
     note = Column(Columns.NOTE, String, nullable=True)
-    user_id = Column(Columns.USER_ID, Integer,ForeignKey(ForeignKeys.ACCOUNT_USER), unique=True, nullable=False)
+    user_id = Column(Columns.USER_ID, Integer,ForeignKey(ForeignKeys.ACCOUNT_USER, ondelete="CASCADE"),nullable=True)
 
 
 
