@@ -9,7 +9,7 @@ from src.user.userEndpoints import user_router
 
 
 bank_app = FastAPI(
-    title="Voting App",
+    title="Bank App",
     description="API for the BANK application",
     version="1.0.0",
     contact={
@@ -35,4 +35,4 @@ def read_root():
 
 
 if __name__ == "__main__":
-    uvicorn.run("main:voting_app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:bank_app", host="0.0.0.0", port=8000, reload=True)
