@@ -86,3 +86,7 @@ def verify_mfa(mfa_code: SecretStr, hashed_mfa: str):
     code_hash = hash_mfa_code(mfa_code.get_secret_value())
     return hmac.compare_digest(code_hash, hashed_mfa)
 
+def encrypt_note:
+
+
+def decrypt_note:
