@@ -19,7 +19,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 
 settings = Settings()
-fernet = Fernet(settings.NOTE_ENCRYPTION_KEY.get_secret_value())
+fernet = Fernet(settings.NOTE_KEY.get_secret_value())
 
 def hash_context() -> CryptContext:
     return CryptContext(schemes=["bcrypt", "sha256_crypt", "argon2"], deprecated="auto")

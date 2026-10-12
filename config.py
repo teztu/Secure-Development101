@@ -1,7 +1,6 @@
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine.url import URL
 from pydantic import SecretStr
-from smtplib import SMTP
 from decimal import Decimal
 
 class Settings(BaseSettings):
@@ -16,7 +15,7 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str
     POSTGRES_PORT: int = 5432
     MAX_DEPOSIT: Decimal = Decimal("1000000.00")
-    NOTE_ENCRYPTION_KEY: SecretStr
+    NOTE_KEY: SecretStr
 
 
 
