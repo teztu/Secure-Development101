@@ -15,6 +15,7 @@ class Endpoints:
     LOGOUT = "/logout"
     ACCOUNT= "/account"
     ACCOUNT_ID = "/{account_id}"
+    TRANSFER = "/transfer"
 
 
 
