@@ -57,17 +57,6 @@ def generate_user_jwt(payload: UserJWTPayload) -> str:
 oauth2_schema = HTTPBearer()
 
 
-def validate_jwt_token(header: HTTPAuthorizationCredentials = Depends(oauth2_schema)) -> AdminJWTPayload:
-    # Extract the JWT token from the Authorization header and validate it.
-    try:
-        # Decode the JWT token using the secret and algorithm specified in the settings.
-        payload_data = jwt.decode(header.credentials,
-                                  settings.ADMIN_JWT_SECRET,
-                                  algorithms=settings.JWT_ALGORITHM)
-        # Return the decoded payload as an instance of AdminJWTPayload.
-        return AdminJWTPayload(**payload_data)
-    except jwt.JWTError:
-        raise HTTPException(status_code=401, detail="Invalid JWT token.")
 
 def validate_jwt_user_token(header: HTTPAuthorizationCredentials = Depends(oauth2_schema),db=Depends(get_db)) -> UserJWTPayload:
     # Extract the JWT token from the Authorization header and validate it.
@@ -96,3 +85,4 @@ def hash_mfa_code(mfa_code):
 def verify_mfa(mfa_code: SecretStr, hashed_mfa: str):
     code_hash = hash_mfa_code(mfa_code.get_secret_value())
     return hmac.compare_digest(code_hash, hashed_mfa)
+

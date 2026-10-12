@@ -41,5 +41,6 @@ class Columns:
     ACCOUNT_BALANCE= "balance"
 
 
+
 class ForeignKeys:
     ACCOUNT_USER = f"{Tables.USER}.{Columns.USER_ID}"
