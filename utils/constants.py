@@ -16,7 +16,7 @@ class Endpoints:
     ACCOUNT= "/account"
     ACCOUNT_ID = "/{account_id}"
     TRANSFER = "/transfer"
-    HEALTH= "/healthcheck"
+    HEALTH= "/health"
 
 
 
@@ -44,8 +44,8 @@ class Columns:
     ACCOUNT_ID="account_id"
     ACCOUNT_BALANCE= "balance"
     TRANSFER_ID = "transfer_id"
-    RECIPIENT_ID = "recipient_id"
-    SENDER_ID= "sender_id"
+    RECIPIENT_ID = "recipient_account_id"
+    SENDER_ID= "sender_account_id"
     TRANSFER_AMOUNT ="transfer_amount"
 
 
