@@ -24,6 +24,7 @@ class Endpoints:
 class Tables:
     USER = "user"
     ACCOUNT= "account"
+    TRANSFER= "transfer"
 
 
 
@@ -36,7 +37,7 @@ class Columns:
     CREATED_AT = "created_at"
     UPDATED_AT = "updated_at"
     DELETED_AT = "deleted_at"
-    NOTE = "note"
+    ENCRYPTED_NOTE = "encrypted_note"
     ADDRESS="address"
     TOKEN_VERSION="token_version"
     ACCOUNT_ID="account_id"

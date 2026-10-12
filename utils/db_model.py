@@ -34,8 +34,8 @@ class Account(Base):
     note = Column(Columns.NOTE, String, nullable=True)
     user_id = Column(Columns.USER_ID, Integer,ForeignKey(ForeignKeys.ACCOUNT_USER, ondelete="CASCADE"),nullable=True)
 
-class Note(Base):
-    __tablename__=Tables.NOTE
+class Transfer(Base):
+    __tablename__=Tables.TRANSFER
 
     note_id= Column(Columns.ACCOUNT_ID, Integer, primary_key=True, index=True)
 
