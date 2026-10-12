@@ -41,6 +41,11 @@ class Columns:
     TOKEN_VERSION="token_version"
     ACCOUNT_ID="account_id"
     ACCOUNT_BALANCE= "balance"
+    TRANSFER_ID = "transfer_id"
+    RECIPIENT_ID = "recipient_id"
+    SENDER_ID= "sender_id"
+    TRANSFER_AMOUNT ="transfer_amount"
+
 
 
 
