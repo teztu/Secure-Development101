@@ -24,7 +24,7 @@ services:
     # Command to run the service. We now can exclude the CMD from the dockerfile.
     command: >
       sh -c '
-      python -c "from utils.db_model import Admin; from utils.db import Base, Engine; Base.metadata.create_all(bind=Engine)" &&
+      python -c "from utils.db_model import User, Account, Transfer; from utils.db import Base, Engine; Base.metadata.create_all(bind=Engine)" &&
       uvicorn main:bank_app --host 0.0.0.0 --port 8000 --reload
       '
 

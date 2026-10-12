@@ -35,7 +35,7 @@ services:
       sh -c '
       Time=$$(date +%Y-%m-%d_%H-%M-%S) &&
       echo "Current Time: $$Time" &&
-      python -c "from utils.db_model import Admin, User, Candidate, Votes; from utils.db import Base, Engine; Base.metadata.create_all(bind=Engine)" &&
+      python -c "from utils.db_model import User, Account, Transfer; from utils.db import Base, Engine; Base.metadata.create_all(bind=Engine)" &&
       pytest ./test -v --tb=long --html=./test_reports/report-$$Time.html --junitxml=test_reports/junit_$$Time.xml --capture=tee-sys --self-contained-html --log-level=ERROR
       '
     # -v is for verbose output
