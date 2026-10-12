@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings
 from sqlalchemy.engine.url import URL
 from pydantic import SecretStr
 from smtplib import SMTP
-
+from decimal import Decimal
 
 class Settings(BaseSettings):
     ADMIN_JWT_SECRET: str
@@ -15,11 +15,8 @@ class Settings(BaseSettings):
     POSTGRES_DB: str
     POSTGRES_HOST: str
     POSTGRES_PORT: int = 5432
-    ETHEREAL_USERNAME: str
-    ETHEREAL_PASSWORD: str
-    ETHEREAL_HOST: str = 'smtp.ethereal.email'
-    ETHEREAL_PORT: int = 587
-    #ETHEREAL_NAME: str
+    MAX_DEPOSIT: Decimal = Decimal("1000000.00")
+
 
 
 
