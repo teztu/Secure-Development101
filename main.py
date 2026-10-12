@@ -1,11 +1,12 @@
 # This is the main entry point for the API using fastapi
 
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 
 from src.bank_account.accountEndpoints import bankaccount_router
 from utils.constants import Endpoints
 import uvicorn
 from src.user.userEndpoints import user_router
+from src.transfer.transferEndpoints import transfer_router
 
 
 bank_app = FastAPI(
@@ -28,10 +29,18 @@ bank_app.include_router(bankaccount_router)
 bank_app.include_router(transfer_router)
 
 
+docs_url="/mc101-docs"
 
 @bank_app.get(Endpoints.ROOT)
 def read_root():
     return {"message": "Welcome to the Bank Account app!"}
+
+@bank_app.get(Endpoints.HEALTH, status_code=status.HTTP_200_OK)
+def health():
+    """App Health check"""
+    return {"status": "ok"}
+
+
 
 
 if __name__ == "__main__":

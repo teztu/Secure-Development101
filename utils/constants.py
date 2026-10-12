@@ -16,6 +16,7 @@ class Endpoints:
     ACCOUNT= "/account"
     ACCOUNT_ID = "/{account_id}"
     TRANSFER = "/transfer"
+    HEALTH= "/healthcheck"
 
 
 
