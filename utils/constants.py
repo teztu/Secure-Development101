@@ -44,8 +44,8 @@ class Columns:
     ACCOUNT_ID="account_id"
     ACCOUNT_BALANCE= "balance"
     TRANSFER_ID = "transfer_id"
-    RECIPIENT_ID = "recipient_account_id"
-    SENDER_ID= "sender_account_id"
+    RECIPIENT_ACCOUNT_ID = "recipient_account_id"
+    SENDER_ACCOUNT_ID = "sender_account_id"
     TRANSFER_AMOUNT ="transfer_amount"
 
 
