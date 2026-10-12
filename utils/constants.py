@@ -51,3 +51,4 @@ class Columns:
 
 class ForeignKeys:
     ACCOUNT_USER = f"{Tables.USER}.{Columns.USER_ID}"
+    TRANSFER_ACCOUNT = f"{Tables.ACCOUNT}.{Columns.ACCOUNT_ID}"
