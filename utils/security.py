@@ -89,4 +89,5 @@ def verify_mfa(mfa_code: SecretStr, hashed_mfa: str):
 def encrypt_note:
 
 
+
 def decrypt_note:

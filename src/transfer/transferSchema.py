@@ -7,5 +7,16 @@ from decimal import Decimal
 
 class TransferData(BaseModel):
     recipient_id: int
+    sender_id: int
     transfer_amount: Decimal = Field(max_digits=12, decimal_places=2, gt=0)
     note: SecretStr
+
+
+class TransferResponse(BaseModel):
+    message: str = "Transfer success"
+    transfer_id: int
+    sender_id: int
+    recipient_id: int
+    transfer_amount: Decimal
+    note: SecretStr
+    sender_new_balance: Decimal
