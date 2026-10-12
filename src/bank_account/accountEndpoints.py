@@ -151,7 +151,7 @@ def update_balance(account_id: int, account_update_data : AccountDepositData, us
 
         if account_update_data.deposit_amount > settings.MAX_DEPOSIT:
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
+                status_code=status.HTTP_409_CONFLICT,
                 detail="Above max deposit limit",
             )
         #if below max deposit we change balance
