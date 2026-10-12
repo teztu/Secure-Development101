@@ -15,7 +15,7 @@ class AccountRegResponse(BaseModel):
 class AccountDepositData(BaseModel):
     deposit_amount: Decimal = Field(max_digits=12, decimal_places=2, gt=0)
 
-class AccountDepositResponse(BaseMdoel):
+class AccountDepositResponse(BaseModel):
     message: str = "deposit success"
     account_id: int
     new_balance : Decimal
