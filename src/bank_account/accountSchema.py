@@ -23,6 +23,7 @@ class AccountDepositResponse(BaseModel):
 class AccountResponse(BaseModel):
     account_id: int
 
+
 class AccountData(BaseModel):
     account_id: int
     current_balance: Decimal
