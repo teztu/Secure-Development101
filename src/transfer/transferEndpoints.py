@@ -8,8 +8,6 @@ from src.transfer.transferSchema import TransferData, TransferResponse
 from utils.db_model import User, Account, Transfer
 from utils.db import get_db
 from loggercfg import get_logger
-
-from loggercfg import get_logger
 logger= get_logger()
 
 transfer_router = APIRouter(prefix=Endpoints.TRANSFER, tags=["transfer"])
@@ -17,27 +15,56 @@ transfer_router = APIRouter(prefix=Endpoints.TRANSFER, tags=["transfer"])
 
 
 
-@transfer_router.post("", #/post
-                   status_code=status.HTTP_200_OK,
-                   response_model=list[VoteCount]) #list instead of a single vote
-def show_votes(db=Depends(get_db)):
-    #no validaiton required
-    votes = db.query(Votes).all()
-    vote_counts = {} #create empty dict for cand:vote
-    #count transfer in dict
-    for vote in votes:
-        candidate_id = vote.candidate_id
-        vote_counts[candidate_id] = vote_counts.get(candidate_id, 0) + 1
+@transfer_router.post(Endpoints.ROOT, #/post
+                   status_code=status.HTTP_201_CREATED,
+                   response_model=TransferResponse)
+def transfer_money(transfer_data : TransferData ,user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    #authentication required
+    user = db.query(User).filter(User.email == user_payload.email).first()
 
-    vote_results = []
-    #save results in list
-    for candidate_id, count in vote_counts.items():
-        vote_results.append(VoteCount(
-            candidate_id=candidate_id,
-            votes=count)
+
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    #does the user have an account?
+    sender = db.query(Account).filter(Account.account_id == transfer_data.sender_account_id,
+                                      Account.user_id == user.user_id).first()
+    if not sender:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found.")
+    #does the recipient have an account
+    recipient = db.query(Account).filter(Account.account_id == transfer_data.recipient_account_id).first()
+    if not recipient:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found.")
+    #check if user has enough money to send desired amount
+    if sender.balance < transfer_data.transfer_amount:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Low balance.")
+
+    try:
+        #adjust balance
+        sender.balance -= transfer_data.transfer_amount
+        recipient.balance += transfer_data.transfer_amount
+        new_transfer = Transfer(
+            sender_account_id=sender.account_id,
+            recipient_account_id=recipient.account_id,
+            transfer_amount=transfer_data.transfer_amount,
+            encrypted_note=encrypt_note(transfer_data.note)
         )
+        db.add(new_transfer)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        logger.error("Error transferring from account %s: %s", sender.account_id, e)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
 
-    logger.info("Votes list retrieved: %s", len(votes))
-    return vote_results
+    db.refresh(new_transfer)
+    logger.info("Transfer %s from account %s to account %s",
+                new_transfer.transfer_id, sender.account_id, recipient.account_id)
+    return TransferResponse(
+        transfer_id=new_transfer.transfer_id,
+        sender_account_id=new_transfer.sender_account_id,
+        recipient_account_id=new_transfer.recipient_account_id,
+        transfer_amount=new_transfer.transfer_amount,
+        note=decrypt_note(new_transfer.encrypted_note),
+        sender_new_balance=sender.balance
+    )
 
 
