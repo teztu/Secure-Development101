@@ -79,14 +79,14 @@ def validate_jwt_user_token(header: HTTPAuthorizationCredentials = Depends(oauth
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Invalid JWT token.")
 
-def encrypt_note(note, fernet):
-    plaintext = note.get_secret_value().encode("utf-8")
-    return fernet.encrypt(note.encode("utf-8"))
+def encrypt_note(note: SecretStr) -> str:
+    text = note.get_secret_value().encode("utf-8")
+    return fernet.encrypt(text).decode("utf-8")
 
 
 
 
-def decrypt_note(note, fernet):
+def decrypt_note(encrypted_note: str):
     ciphertext = encrypted_note.encode("utf-8")
-    return fernet.decrypt(note.encode("utf-8"))
+    return fernet.decrypt(ciphertext.decode("utf-8"))
 
