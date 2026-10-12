@@ -2,19 +2,19 @@
 
 from fastapi import APIRouter, status, Depends, HTTPException
 from utils.constants import Endpoints
-from src.user.userSchema import UserVoteData, UserVoteResponse
+
 from utils.db_model import User, Votes
 from utils.db import get_db
-from src.transfer.votesSchema import VoteCount
+
 from loggercfg import get_logger
 logger= get_logger()
 
-votes_router = APIRouter(prefix=Endpoints.VOTES, tags=["transfer"])
+transfer_router = APIRouter(prefix=Endpoints.TRANSFER, tags=["transfer"])
 
 
 
 
-@votes_router.get("", #/transfer
+@transfer_router.post("", #/post
                    status_code=status.HTTP_200_OK,
                    response_model=list[VoteCount]) #list instead of a single vote
 def show_votes(db=Depends(get_db)):

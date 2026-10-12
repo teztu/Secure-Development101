@@ -8,7 +8,7 @@ import uvicorn
 from src.user.userEndpoints import user_router
 
 
-voting_app = FastAPI(
+bank_app = FastAPI(
     title="Voting App",
     description="API for the BANK application",
     version="1.0.0",
@@ -23,12 +23,13 @@ voting_app = FastAPI(
 
 
 # Attaching routers
-voting_app.include_router(user_router)
-voting_app.include_router(bankaccount_router)
+bank_app.include_router(user_router)
+bank_app.include_router(bankaccount_router)
+bank_app.include_router(transfer_router)
 
 
 
-@voting_app.get(Endpoints.ROOT)
+@bank_app.get(Endpoints.ROOT)
 def read_root():
     return {"message": "Welcome to the Bank Account app!"}
 

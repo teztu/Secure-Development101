@@ -2,12 +2,12 @@
 import pytest
 from fastapi.testclient import TestClient
 #import httpx
-from main import voting_app
+from main import bank_app
 from src.admin.adminSchema import AdminRegData  # Assuming your FastAPI app is defined in main.py
 from utils.constants import Endpoints
 
 # client = httpx.Client(base_url="http://localhost:8000")  # This will create a test client for the voting_app
-client = TestClient(voting_app)  # This will create a test client for the voting_app
+client = TestClient(bank_app)  # This will create a test client for the voting_app
 #client = httpx.Client(base_url="http://localhost:8000")   # This will create a test client for the voting_app
 ## Using testclient assumes everything is running locally.
 # However, even though th testclient is goign to use the same code as here,
