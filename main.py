@@ -18,7 +18,7 @@ bank_app = FastAPI(
         "url": "http://www.example.com/support",
         "email": "support@example.com",
     },
-    docs_url="/docs",
+    docs_url="/mc101-docs",
     redoc_url="/redoc",
 )
 
@@ -29,7 +29,7 @@ bank_app.include_router(bankaccount_router)
 bank_app.include_router(transfer_router)
 
 
-docs_url="/mc101-docs"
+
 
 @bank_app.get(Endpoints.ROOT)
 def read_root():
