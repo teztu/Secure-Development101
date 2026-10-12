@@ -1,27 +1,27 @@
-# We will make fastaip router here for votes
+# We will make fastaip router here for transfer
 
 from fastapi import APIRouter, status, Depends, HTTPException
 from utils.constants import Endpoints
 from src.user.userSchema import UserVoteData, UserVoteResponse
 from utils.db_model import User, Votes
 from utils.db import get_db
-from src.votes.votesSchema import VoteCount
+from src.transfer.votesSchema import VoteCount
 from loggercfg import get_logger
 logger= get_logger()
 
-votes_router = APIRouter(prefix=Endpoints.VOTES, tags=["votes"])
+votes_router = APIRouter(prefix=Endpoints.VOTES, tags=["transfer"])
 
 
 
 
-@votes_router.get("", #/votes
+@votes_router.get("", #/transfer
                    status_code=status.HTTP_200_OK,
                    response_model=list[VoteCount]) #list instead of a single vote
 def show_votes(db=Depends(get_db)):
     #no validaiton required
     votes = db.query(Votes).all()
     vote_counts = {} #create empty dict for cand:vote
-    #count votes in dict
+    #count transfer in dict
     for vote in votes:
         candidate_id = vote.candidate_id
         vote_counts[candidate_id] = vote_counts.get(candidate_id, 0) + 1

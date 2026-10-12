@@ -55,6 +55,6 @@ def test_candidate_registration():
     assert response.status_code == 401
 
 def test_votes():
-    response = client.get("/votes")
+    response = client.get("/transfer")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
