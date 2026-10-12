@@ -14,6 +14,7 @@ class Endpoints:
     VALIDATE = "/validate"
     LOGOUT = "/logout"
     ACCOUNT= "/account"
+    ACCOUNT_ID = "/{account_id}"
 
 
 
