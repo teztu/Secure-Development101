@@ -76,7 +76,7 @@ def get_all_accounts(user_payload=Depends(validate_jwt_user_token),
 #account endpoint for retrieving account information by id
 @bankaccount_router.get(Endpoints.ACCOUNT_ID,
                    status_code=status.HTTP_200_OK,
-                   response_model=AccountResponse)
+                   response_model=AccountData)
 def get_account(account_id: int, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
     Endpoint for viewing an account based on ID
@@ -92,7 +92,7 @@ def get_account(account_id: int, user_payload=Depends(validate_jwt_user_token), 
     if not account:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account ID not found.")
     logger.info("Account ID %s retrieved by user %s", account.account_id, user.user_id)
-    return AccountResponse(account_id=account.account_id, balance=account.balance)
+    return AccountData(account_id=account.account_id, balance=account.balance)
 
 @bankaccount_router.delete(Endpoints.ACCOUNT_ID,
                      status_code=status.HTTP_204_NO_CONTENT)
