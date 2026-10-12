@@ -27,20 +27,19 @@ services:
       - JWT_ALGORITHM=${JWT_ALGORITHM}
       - ADMIN_JWT_EXPIRE_DAYS=${ADMIN_JWT_EXPIRE_DAYS}
       - USER_JWT_SECRET=${USER_JWT_SECRET}
-      - ETHEREAL_USERNAME=${ETHEREAL_USERNAME}
-      - ETHEREAL_PASSWORD=${ETHEREAL_PASSWORD}
+
     # Command to run the service. We now can exclude the CMD from the dockerfile.
     command: >
       sh -c '
       python -c "from utils.db_model import Admin; from utils.db import Base, Engine; Base.metadata.create_all(bind=Engine)" &&
-      uvicorn main:voting_app --host 0.0.0.0 --port 8000
+      uvicorn main:bank_app --host 0.0.0.0 --port 8000
       '
     depends_on:
       voting_db:
         condition: service_healthy
   voting_db:
     image: postgres:18.6
-    container_name: voting_db_container
+    container_name: bank_app_container
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -53,6 +52,7 @@ services:
 
     volumes:
       - "voting_app_db_data:/var/lib/postgresql"
+      - "bank_app_db_data:/var/lib/postgresql"
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"
 
@@ -65,7 +65,7 @@ services:
   nginx:
     image: ghcr.io/teztu/mc101-nginx:latest
     pull_policy: always
-    container_name: nginx_container_task5
+    container_name: nginx_container_exam
     ports:
       - "80:80"
       - "443:443"
@@ -76,4 +76,4 @@ services:
 volumes:
   # Define the mc26-logs volume for persistent log storage. This equals to docker create volume mc26-logs.
   mc26-logs:
-  voting_app_db_data:
+  bank_app_db_data:
