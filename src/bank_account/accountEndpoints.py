@@ -2,7 +2,7 @@ from fastapi import APIRouter, status, Depends, HTTPException
 from utils.security import validate_jwt_user_token
 from utils.constants import Endpoints
 from src.bank_account.accountSchema import AccountRegResponse, AccountDepositData, AccountDepositResponse, \
-    AccountResponse
+    AccountResponse, AccountData
 from utils.db_model import User, Account
 from utils.db import get_db
 from config import Settings

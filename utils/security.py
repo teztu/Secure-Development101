@@ -15,9 +15,11 @@ import hashlib
 import hmac
 from utils.db import get_db
 from utils.db_model import User
+from cryptography.fernet import Fernet, InvalidToken
+
 
 settings = Settings()
-
+fernet = Fernet(settings.NOTE_ENCRYPTION_KEY.get_secret_value())
 
 def hash_context() -> CryptContext:
     return CryptContext(schemes=["bcrypt", "sha256_crypt", "argon2"], deprecated="auto")
@@ -76,18 +78,15 @@ def validate_jwt_user_token(header: HTTPAuthorizationCredentials = Depends(oauth
         return UserJWTPayload(**payload_data)
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Invalid JWT token.")
-def generate_mfa_code():
-    return secrets.token_hex(3)
 
-def hash_mfa_code(mfa_code):
-    return hashlib.sha256(mfa_code.encode()).hexdigest()
-
-def verify_mfa(mfa_code: SecretStr, hashed_mfa: str):
-    code_hash = hash_mfa_code(mfa_code.get_secret_value())
-    return hmac.compare_digest(code_hash, hashed_mfa)
-
-def encrypt_note:
+def encrypt_note(note, fernet):
+    plaintext = note.get_secret_value().encode("utf-8")
+    return fernet.encrypt(note.encode("utf-8"))
 
 
 
-def decrypt_note:
+
+def decrypt_note(note, fernet):
+    ciphertext = encrypted_note.encode("utf-8")
+    return fernet.decrypt(note.encode("utf-8"))
+
