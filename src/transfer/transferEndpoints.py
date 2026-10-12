@@ -3,7 +3,7 @@
 from fastapi import APIRouter, status, Depends, HTTPException
 from utils.security import validate_jwt_user_token
 from utils.constants import Endpoints
-from utils.encryption import encrypt_note, decrypt_note
+from utils.security import encrypt_note, decrypt_note
 from src.transfer.transferSchema import TransferData, TransferResponse
 from utils.db_model import User, Account, Transfer
 from utils.db import get_db
@@ -46,7 +46,7 @@ def transfer_money(transfer_data : TransferData ,user_payload=Depends(validate_j
             sender_account_id=sender.account_id,
             recipient_account_id=recipient.account_id,
             transfer_amount=transfer_data.transfer_amount,
-            encrypted_note=encrypt_note(transfer_data.note)
+            secretnote=encrypt_note(transfer_data.note)
         )
         db.add(new_transfer)
         db.commit()
