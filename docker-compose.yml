@@ -59,7 +59,35 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
-
+  db_backup_cron:
+    build:
+      context: .
+      dockerfile: Dockerfile.cronjob
+    container_name: db_backup_cron_mc101exam
+    depends_on:
+      - bank_db
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}  # Database password
+      PGUSER: ${POSTGRES_USER}  # Database user
+      PGDATABASE: ${POSTGRES_DB}  # Database name
+      PGHOST: voting_db  # Use the service name as the host
+      PGPORT: 5432  # Default PostgreSQL port inside the container, since both services are in the same Docker network
+      TZ: Europe/Oslo  # Set your desired timezone
+    volumes:
+      - ./backups:/backups # Mount the host directory to store backups in my local machine
+    command: >
+      sh -c "  
+      echo '*/1 * * * * /usr/local/bin/backup.sh >> /var/log/cron.log 2>&1' > /etc/crontabs/root &&
+      echo 'Installed cron job:' &&
+      cat /etc/crontabs/root &&
+      cron -f 2
+      "
+    # this backup will be run every 1 minute
+    # We have hold the command we want to run in a shell script (backup.sh) inside the image.
+    # We have copied this file from our local directory to the image in the Dockerfile.cronjob
+    # So now the backup.sh file is inside the image at /usr/local/bin/backup.sh
+    # This file contains commands to backup the database
+    # Here, we just tell the cron job to run this script at the specific time we want
 
 volumes:
   # Define the mc26-logs volume for persistent log storage. This equals to docker create volume mc26-logs.
