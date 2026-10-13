@@ -21,7 +21,9 @@ bankaccount_router = APIRouter(prefix=Endpoints.ACCOUNT, tags=["account"])
                    response_model=AccountRegResponse)
 def register_account(user_payload=Depends(validate_jwt_user_token),db=Depends(get_db)):
     """
-       Endpoint for registering a new bank account
+       Input: Requires an authenticated JWT user token
+       Output: Returns an account ID and 201 HTTP
+       Description: Creates and registers a new bank account for the authenticated user
        """
     #search for user in db
     user = db.query(User).filter(User.email == user_payload.email).first()
@@ -54,7 +56,10 @@ def register_account(user_payload=Depends(validate_jwt_user_token),db=Depends(ge
 def get_all_accounts(user_payload=Depends(validate_jwt_user_token),
                      db=Depends(get_db)):
     """
-    Endpoint for showing all accounts belonging to the user
+       Input: Requires an authenticated JWT user token
+       Output: Returns list of all accounts and 200 HTTP
+       Description: The method gets all account belonging to the authenticated user,
+       but does not show balance(designchoice)
     """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -79,8 +84,10 @@ def get_all_accounts(user_payload=Depends(validate_jwt_user_token),
                    response_model=AccountData)
 def get_account(account_id: int, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-    Endpoint for viewing an account based on ID
-    """
+           Input: Requires an authenticated JWT user token, and account ID
+           Output: Returns the account_id and current_balance and 200 HTTP
+           Description: Finds the account beloning to the account ID and shows balance
+           """
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -98,8 +105,10 @@ def get_account(account_id: int, user_payload=Depends(validate_jwt_user_token), 
                      status_code=status.HTTP_204_NO_CONTENT)
 def delete_account(account_id: int, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-        Endpoint for deleting an account based on the given ID"
-        """
+           Input: Requires an authenticated JWT user token, and account_id
+           Output: Returns 204 HTTP
+           Description: If no balance(dont want to just burn money), then it deletes the bank account tied to the user and the selected account ID
+           """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
@@ -133,8 +142,10 @@ def delete_account(account_id: int, user_payload=Depends(validate_jwt_user_token
                      response_model=AccountDepositResponse)
 def update_balance(account_id: int, account_update_data : AccountDepositData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-   Endpoint to update the account balance
-    """
+           Input: Requires an authenticated JWT user token, account_id, and deposit_amount
+           Output: Returns the account Id and new balance and a message along the HTTP 200
+           Description: Updates the account balance with the deposit amount that are within the config limit
+           """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")

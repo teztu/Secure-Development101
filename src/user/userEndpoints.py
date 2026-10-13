@@ -32,9 +32,11 @@ user_router = APIRouter(prefix=Endpoints.USER, tags=["user"])
                    response_model=UserRegResponse)
 def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
     """
-    Registers a user with their name, address, eamil and password
-
-    """
+       Input: Name, address, unique email and password
+       Output: HTTP 201 with name, address, email and a success message.
+       Description: The method registers a new user and stores
+       the password as a hash.
+       """
     user = db.query(User).filter(User.email == user_reg_data.email).first()
     if user:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User with this email already exists.")
@@ -62,13 +64,9 @@ def register_user(user_reg_data: UserRegData, db=Depends(get_db)):
                    response_model=UserLoginResponse)
 def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
     """
-    User login, that first authenticates the user using their email and password
-    Returns a JWT token upon success login
-
-
-    :param user_login_data:
-    :param db:
-    :return:
+    Input: the user email and password
+    Output: http200, a jwt token and a success message
+    Description: the endpoint verifies the user credentials and then generates a user JWT token.
     """
     # First we verify the email and that the user exists in the database.
     user = db.query(User).filter(User.email == user_login_data.email).first()
@@ -99,11 +97,9 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
                    response_model=UserValidateResponse)
 def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)): #auth
     """
-    Validation endpoint, it validates the user by checking if the token and JWT token match and exists"
-
-    :param user_payload:
-    :param db:
-    :return:
+    Input: valid JWT token from the user payload
+    Output: HTTP200
+    Description: Validates the user, and returns a user payload
     """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -121,11 +117,9 @@ def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_
                      status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-    Deletes a user after authentication check
-
-    :param user_payload:
-    :param db:
-    :return:
+    Input: valid JWT token from the user payload
+    Output: HTTP 204
+    Description: Deletes the authenticated user from the database
     """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -146,13 +140,12 @@ def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db
                      response_model=UserUpdateResponse)
 def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-    Endpoint to update a authenticnated user
-    - Can update current address
-    - Can also update password, which will get hashed and stored safely
-    :param user_update_data:
-    :param user_payload:
-    :param db:
-    :return:
+    Input: valid jwt token from user payload, address and/or password
+       Output: HTTP 200 + succcess message
+       Description: Patches(updates) the authenticated user address and/or password
+       and hashes password before being stored in db
+
+
     """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:
@@ -187,11 +180,9 @@ def update_user(user_update_data : UserUpdateData, user_payload=Depends(validate
                    response_model=UserInfoResponse)
 def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-    Endpoint to view the authenticated users profile
-    Will show name, email and address. Not password for security reasons.
-    :param user_payload:
-    :param db:
-    :return:
+    Input: valid jwt token from user payload
+    Output: HTTP 200, name, email, address and a success message.
+    Description: Endpoint that returns the users information except for password
     """
     #check if user exist
     user = db.query(User).filter(User.email == user_payload.email).first()
@@ -213,9 +204,10 @@ def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
                   response_model=UserLogOutResponse)
 def logout_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
-    Logs out the authenticated user
-    Invalidates current tokens by changing token version
-
+    Input: valid jwt token from user payload
+    Output: HTTP 200
+    Description: a method to handle logouts. Increases the user token_version to invalidate all
+    previous JWT tokens for that user
     """
     user = db.query(User).filter(User.email == user_payload.email).first()
     if not user:

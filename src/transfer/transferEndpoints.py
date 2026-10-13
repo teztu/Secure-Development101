@@ -19,6 +19,15 @@ transfer_router = APIRouter(prefix=Endpoints.TRANSFER, tags=["transfer"])
                    status_code=status.HTTP_201_CREATED,
                    response_model=TransferResponse)
 def transfer_money(transfer_data : TransferData ,user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
+    """
+    Input: A valid user JWT token, sender_account_id,
+    recipient_account_id, transfer_amount and a note( json file that gets encrypted and stored in DB).
+    Output: HTTP 201 with transfer_id, sender_account_id,
+    recipient_account_id, transfer_amount, decrypted note,
+    sender_new_balance and a success message.
+    Description: Endpoint for a money transfer between two accounts. The one transfering money must be authenticated, have enough capital.
+    The recipent account must exist. A note is also transferred, which is encrypted using a FERNET key
+    """
     #authentication required
     user = db.query(User).filter(User.email == user_payload.email).first()
 
