@@ -15,7 +15,6 @@ settings = Settings()
 
 if settings.SENTRY_DSN:
     sentry_sdk.init(
-        # Add data like request headers and IP for users,
 
         dsn=settings.SENTRY_DSN,
         send_default_pii=False,
