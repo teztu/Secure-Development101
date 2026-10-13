@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
     MAX_DEPOSIT: Decimal = Decimal("1000000.00")
     NOTE_KEY: SecretStr
+    SENTRY_DSN: str = ""
 
 
 

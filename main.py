@@ -7,6 +7,24 @@ from utils.constants import Endpoints
 import uvicorn
 from src.user.userEndpoints import user_router
 from src.transfer.transferEndpoints import transfer_router
+import sentry_sdk
+from config import Settings
+
+settings = Settings()
+
+
+if settings.SENTRY_DSN:
+    sentry_sdk.init(
+        # Add data like request headers and IP for users,
+
+        dsn=settings.SENTRY_DSN,
+        send_default_pii=False,
+        enable_logs=True,
+    )
+
+@app.get("/sentry-debug")
+async def trigger_error():
+    division_by_zero = 1 / 0
 
 
 bank_app = FastAPI(
