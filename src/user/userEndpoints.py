@@ -98,7 +98,7 @@ def login_user(user_login_data: UserLoginData, db=Depends(get_db)):
 def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)): #auth
     """
     Input: valid JWT token from the user payload
-    Output: HTTP200
+    Output: HTTP200, user_payload and a success message.
     Description: Validates the user, and returns a user payload
     """
     user = db.query(User).filter(User.email == user_payload.email).first()

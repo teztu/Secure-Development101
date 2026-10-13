@@ -47,18 +47,30 @@ bank_app.include_router(transfer_router)
 
 @bank_app.get(Endpoints.ROOT)
 def read_root():
+    """
+    Input: None
+    Output: HTTP 200 + welcome message.
+    Description: Welcomes the user to the bank application!!
+    """
     return {"message": "Welcome to the Bank Account app!"}
 
 @bank_app.get(Endpoints.HEALTH, status_code=status.HTTP_200_OK)
 def health():
-    """App Health check"""
+    """
+    Input: None
+    Output: HTTP 200 - status OK
+    Description: Healthcheck to confirm application responds to requests
+    """
     return {"status": "ok"}
 
+
+##Trigger an intentional error to verify Sentry integration
+"""
 @bank_app.get("/sentry-debug")
 async def trigger_error():
-    """Trigger an intentional error to verify Sentry integration."""
+    #Trigger an intentional error to verify Sentry integration
     division_by_zero = 1 / 0
-
+"""
 
 
 if __name__ == "__main__":
