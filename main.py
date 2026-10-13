@@ -22,9 +22,6 @@ if settings.SENTRY_DSN:
         enable_logs=True,
     )
 
-@app.get("/sentry-debug")
-async def trigger_error():
-    division_by_zero = 1 / 0
 
 
 bank_app = FastAPI(
@@ -58,6 +55,10 @@ def health():
     """App Health check"""
     return {"status": "ok"}
 
+@bank_app.get("/sentry-debug")
+async def trigger_error():
+    """Trigger an intentional error to verify Sentry integration."""
+    division_by_zero = 1 / 0
 
 
 
