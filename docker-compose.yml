@@ -76,8 +76,9 @@ services:
     volumes:
       - ./backups:/backups # Mount the host directory to store backups in my local machine
     command: >
-      sh -c "  
-      echo '0 * * * * /usr/local/bin/backup.sh >> /var/log/cron.log 2>&1' > /etc/crontabs/root &&
+      sh -c "
+      printenv | grep -E '^(PGHOST|PGPORT|PGUSER|PGPASSWORD|PGDATABASE|TZ)=' > /etc/crontabs/root &&
+      echo '0 * * * * /usr/local/bin/backup.sh >> /var/log/cron.log 2>&1' >> /etc/crontabs/root &&
       echo 'Installed cron job:' &&
       cat /etc/crontabs/root &&
       crond -f 2
