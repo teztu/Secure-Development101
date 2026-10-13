@@ -3,11 +3,13 @@ import pytest
 from fastapi.testclient import TestClient
 #import httpx
 from main import bank_app
-from src.admin.adminSchema import AdminRegData  # Assuming your FastAPI app is defined in main.py
+# Assuming your FastAPI app is defined in main.py
+
+from src.user.userSchema import UserRegData
 from utils.constants import Endpoints
 
 # client = httpx.Client(base_url="http://localhost:8000")  # This will create a test client for the voting_app
-client = TestClient(bank_app)  # This will create a test client for the voting_app
+client = TestClient(bank_app)  # This will create a test client for the bank_app
 #client = httpx.Client(base_url="http://localhost:8000")   # This will create a test client for the voting_app
 ## Using testclient assumes everything is running locally.
 # However, even though th testclient is goign to use the same code as here,
@@ -27,34 +29,44 @@ client = TestClient(bank_app)  # This will create a test client for the voting_a
 def test_read_main():
     response = client.get(Endpoints.ROOT)
     assert response.status_code == 200
-    assert response.json() == {"message": "Welcome to the voting app!"}
+    assert response.json() == {"message": "Welcome to the Bank Account app!"}
 
 
 
 # Add tests for admin registration, login, and other endpoints as needed.
 # User fixtures and test cases where it is needed.
 
-# Testing registration endpoints for admin and users.
+# Testing registration endpoints for users.
 @pytest.mark.parametrize(
-    "admin_data",
+    "user_data",
     [
-        AdminRegData(email="admin1@example.com", name="admin1", password="password1"),
-        AdminRegData(email="admin2@example.com", name="admin2", password="password2"),
+        UserRegData(
+            email="user1@example.com",
+            name="user1",
+            address="address 69",
+            password="password123",
+        ),
+        UserRegData(
+            email="user2@example.com",
+            name="user2",
+            address="kristianiaroad 800",
+            password="password1232",
+        ),
     ]
 )
-def test_admin_registration(admin_data):
-    payload = admin_data.model_dump(exclude={"password"})
-    payload["password"] = admin_data.password.get_secret_value()
-    response = client.post("/admin/register", json=payload)
+def test_user_registration(user_data):
+    payload = user_data.model_dump(exclude={"password"})
+    payload["password"] = user_data.password.get_secret_value()
+    response = client.post(Endpoints.USER + Endpoints.REGISTER, json=payload)
     assert response.status_code == 201
 
 
-def test_candidate_registration():
+def test_account_registration():
     #checks if endpoint is protected
-    response = client.post("/admin/candidate", json={"name": "candidate1", "email": "candidate1@example.com"})
+    response = client.post(Endpoints.ACCOUNT + Endpoints.ROOT)
     assert response.status_code == 401
 
-def test_votes():
-    response = client.get("/transfer")
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
+def test_get_accounts():
+    #checks if endpoint is protected.
+    response = client.get(Endpoints.ACCOUNT + Endpoints.ROOT)
+    assert response.status_code == 401
