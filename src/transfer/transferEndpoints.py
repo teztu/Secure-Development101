@@ -46,7 +46,7 @@ def transfer_money(transfer_data : TransferData ,user_payload=Depends(validate_j
             sender_account_id=sender.account_id,
             recipient_account_id=recipient.account_id,
             transfer_amount=transfer_data.transfer_amount,
-            note=encrypt_note(transfer_data.note)
+            encrypted_note=encrypt_note(transfer_data.note)
         )
         db.add(new_transfer)
         db.commit()
