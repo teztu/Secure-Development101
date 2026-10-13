@@ -49,9 +49,11 @@ services:
       - ADMIN_JWT_SECRET=${ADMIN_JWT_SECRET}
       - JWT_ALGORITHM=${JWT_ALGORITHM}
       - ADMIN_JWT_EXPIRE_DAYS=${ADMIN_JWT_EXPIRE_DAYS}
+      - NOTE_ENCRYPTION_KEY=${NOTE_ENCRYPTION_KEY}
+
+
 
     volumes:
-      - "voting_app_db_data:/var/lib/postgresql"
       - "bank_app_db_data:/var/lib/postgresql"
     ports:
       - "${POSTGRES_PORT}:${POSTGRES_PORT}"

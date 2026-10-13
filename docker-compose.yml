@@ -70,19 +70,19 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}  # Database password
       PGUSER: ${POSTGRES_USER}  # Database user
       PGDATABASE: ${POSTGRES_DB}  # Database name
-      PGHOST: voting_db  # Use the service name as the host
+      PGHOST: bank_db  # Use the service name as the host
       PGPORT: 5432  # Default PostgreSQL port inside the container, since both services are in the same Docker network
       TZ: Europe/Oslo  # Set your desired timezone
     volumes:
       - ./backups:/backups # Mount the host directory to store backups in my local machine
     command: >
       sh -c "  
-      echo '*/1 * * * * /usr/local/bin/backup.sh >> /var/log/cron.log 2>&1' > /etc/crontabs/root &&
+      echo '0 * * * * /usr/local/bin/backup.sh >> /var/log/cron.log 2>&1' > /etc/crontabs/root &&
       echo 'Installed cron job:' &&
       cat /etc/crontabs/root &&
-      cron -f 2
+      crond -f 2
       "
-    # this backup will be run every 1 minute
+    # this backup will be run every 1 hoyr
     # We have hold the command we want to run in a shell script (backup.sh) inside the image.
     # We have copied this file from our local directory to the image in the Dockerfile.cronjob
     # So now the backup.sh file is inside the image at /usr/local/bin/backup.sh
