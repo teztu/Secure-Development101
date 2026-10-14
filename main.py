@@ -58,8 +58,9 @@ def read_root():
 def health():
     """
     Input: None
-    Output: HTTP 200 - status OK
+    Output: HTTP 200 - JSON Response with the health status
     Description: Healthcheck to confirm application responds to requests
+    If no 200 status code, the n
     """
     return {"status": "ok"}
 
