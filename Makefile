@@ -24,6 +24,6 @@ test-docker:
 stop-test-docker:
 	docker compose -p mc101-test -f docker-compose.test.yml down
 
-#health
+#curl endpoint ofr health
 test-app-running:
 	curl -fsSL -k "https://$(PRODUCTION_SERVER_IP)/health"
