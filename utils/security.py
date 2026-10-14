@@ -7,15 +7,13 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from passlib.context import CryptContext
 from pydantic import SecretStr
 from jose import jwt
-from pygments import token
+
 from config import Settings
-from utils.data_types import AdminJWTPayload, UserJWTPayload
-import secrets
-import hashlib
-import hmac
+from utils.data_types import UserJWTPayload
+
 from utils.db import get_db
 from utils.db_model import User
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import Fernet
 
 
 settings = Settings()
@@ -43,10 +41,7 @@ def verify_and_update_password(password: SecretStr, hashed_password: str) -> tup
     return verified, hashed_password
 
 
-def generate_jwt(payload: AdminJWTPayload) -> str:
-    return jwt.encode(payload.model_dump(),
-                      settings.ADMIN_JWT_SECRET,
-                      algorithm=settings.JWT_ALGORITHM)
+
 def generate_user_jwt(payload: UserJWTPayload) -> str:
     return jwt.encode(payload.model_dump(),
                       settings.USER_JWT_SECRET,
