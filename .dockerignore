@@ -1,3 +1,10 @@
 .env
 __pycache__/
 backups/
+.git/
+.idea/
+.pytest_cache/
+logs/
+nginx/
+test_reports/
+postman-results/
