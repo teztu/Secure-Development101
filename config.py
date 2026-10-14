@@ -4,11 +4,12 @@ from pydantic import SecretStr
 from decimal import Decimal
 
 class Settings(BaseSettings):
-    ADMIN_JWT_SECRET: str
+
     USER_JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
-    ADMIN_JWT_EXPIRE_DAYS: int = 1
-    USER_JWT_EXPIRE_DAYS: int = 2
+
+    #USER_JWT_EXPIRE_DAYS: int = 1
+    USER_JWT_EXPIRE_DAYS: int = 30 # custom token lifetime for the exam deadline
     POSTGRES_USER: str
     POSTGRES_PASSWORD: SecretStr
     POSTGRES_DB: str
