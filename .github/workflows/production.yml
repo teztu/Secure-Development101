@@ -3,7 +3,7 @@ name: Production
 on:
   push:
     branches:
-      - task5
+      - exam
 
 jobs:
     test:
@@ -30,14 +30,16 @@ jobs:
           POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
           POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
           POSTGRES_PORT: ${{ secrets.POSTGRES_PORT}}
-          PRODUCTION_VOTING_APP_IMAGE_NAME: ${{ secrets.PRODUCTION_VOTING_APP_IMAGE_NAME }}
+          PRODUCTION_BANK_APP_IMAGE_NAME: ${{ secrets.PRODUCTION_BANK_APP_IMAGE_NAME }}
           PRODUCTION_SERVER_IP: ${{ secrets.PRODUCTION_SERVER_IP }}
           PRODUCTION_SERVER_USER: ${{ secrets.PRODUCTION_SERVER_USER }}
           PRODUCTION_SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           USER_JWT_SECRET: ${{ secrets.USER_JWT_SECRET }}
-          ETHEREAL_USERNAME: ${{ secrets.ETHEREAL_USERNAME }}
-          ETHEREAL_PASSWORD: ${{ secrets.ETHEREAL_PASSWORD }}
+          NOTE_KEY: ${{ secrets.NOTE_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+
+
         steps:
         - name: Checkout repository
           uses: actions/checkout@v3
@@ -58,7 +60,7 @@ jobs:
             file: ./Dockerfile
             push: true
             # Production Voting app name should be in your container registary.
-            tags: ${{ secrets.PRODUCTION_VOTING_APP_IMAGE_NAME }}
+            tags: ${{ secrets.PRODUCTION_BANK_APP_IMAGE_NAME }}
         - name: Build and push Nginx Docker image to GitHub Container Registry
           uses: docker/build-push-action@v4
           with:
@@ -99,3 +101,16 @@ jobs:
               echo "Listing Docker containers on the production server..."
               docker ps
             EOF
+    healthcheck:
+      needs: build_and_deploy
+      runs-on: ubuntu-latest
+      environment: Production
+      env:
+        PRODUCTION_SERVER_IP: ${{ secrets.PRODUCTION_SERVER_IP }}
+      steps:
+        - name: Checkout repository
+          uses: actions/checkout@v3
+        - name: Test app running
+          run: |
+            echo "Checking if app is running by looking at health..."
+            make test-app-running
