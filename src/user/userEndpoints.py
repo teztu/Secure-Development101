@@ -118,7 +118,7 @@ def validate_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_
 def delete_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
     Input: valid JWT token from the user payload
-    Output: HTTP 204
+    Output: HTTP 204 with no response body.
     Description: Deletes the authenticated user from the database
     """
     user = db.query(User).filter(User.email == user_payload.email).first()
@@ -205,7 +205,7 @@ def get_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
 def logout_user(user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
     Input: valid jwt token from user payload
-    Output: HTTP 200
+    Output: HTTP 200 and logout success message
     Description: a method to handle logouts. Increases the user token_version to invalidate all
     previous JWT tokens for that user
     """

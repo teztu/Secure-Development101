@@ -106,7 +106,7 @@ def get_account(account_id: int, user_payload=Depends(validate_jwt_user_token), 
 def delete_account(account_id: int, user_payload=Depends(validate_jwt_user_token), db=Depends(get_db)):
     """
            Input: Requires an authenticated JWT user token, and account_id
-           Output: Returns 204 HTTP
+           Output: HTTP 204 with no response body.
            Description: If no balance(dont want to just burn money), then it deletes the bank account tied to the user and the selected account ID
            """
     user = db.query(User).filter(User.email == user_payload.email).first()
