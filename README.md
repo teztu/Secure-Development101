@@ -1,6 +1,6 @@
 
 
-# MC101 Task 1
+
 API for a voting system built with FASTAPI.
 
 Task 1 will:
